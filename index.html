@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Neo research desk</title>
-<meta name="claude:search" content="A dark terminal-style research tool with Neo Lab and Neo Cloud sections. Pick a company to see its quote, charts, key figures, data centre sites and sourced data points, compare companies and search everything. Resembles a market terminal or finance quote page.">
+<meta name="claude:search" content="A dark terminal-style research tool with Neo Lab, Neo Cloud and Memory sections. Pick a company to see its quote, charts, key figures, data centre sites and sourced data points, compare companies and search everything. Resembles a market terminal or finance quote page.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif}
 .mono,td.n,th.n,.big,.tk,.stat b{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-.wrap{max-width:1360px;margin:0 auto;padding-block:10px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.wrap{max-width:1720px;margin:0 auto;padding-block:10px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 button,input,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:6px 10px}
 button{cursor:pointer}button:hover{border-color:var(--amber)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
@@ -30,7 +30,9 @@ nav button{font-weight:600;letter-spacing:.05em;text-transform:uppercase}
 nav button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#000}
 .up{color:var(--up)}.down{color:var(--down)}.m{color:var(--muted)}.am{color:var(--amber)}
 .cols{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:1000px){.cols{grid-template-columns:minmax(0,7fr) minmax(0,6fr)}}
+@media (min-width:1000px){.cols{grid-template-columns:minmax(0,7fr) minmax(0,6fr);grid-template-areas:"board quote" "detail quote"}
+.cols>.board{grid-area:board}.cols>#detail{grid-area:detail}.cols>#quote{grid-area:quote;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}}
+@media (max-width:700px){.tiles .stat:last-child:nth-child(odd){grid-column:1/-1}.board th:last-child,.board td:last-child{display:none}.board td,.board td.n,.board .sub{white-space:normal!important;overflow-wrap:anywhere}.board table{table-layout:fixed}.board th:first-child,.board td:first-child{width:27%}.board table{min-width:0!important;font-size:11.5px}.feed{grid-template-columns:minmax(0,1fr)}.feed>:nth-child(n+2){justify-self:start;text-align:left}.board th,.board td{padding:6px 6px}}
 .panel{background:var(--panel);border:1px solid var(--line);min-width:0}
 .ph{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
 .ph h2{margin:0;font-size:12px;color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
@@ -46,12 +48,12 @@ tbody tr[data-co]:hover{background:var(--panel2)}
 tr[aria-selected=true]{background:var(--panel2);box-shadow:inset 3px 0 var(--amber)}
 td .sub{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .tk{background:none;border:0;padding:0;font-weight:600;color:var(--amber);text-align:left}
-.tiles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.stat{background:var(--panel);padding:8px 10px;min-width:0}
+.tiles{display:grid;gap:0;background:var(--panel);border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--panel);padding:8px 10px;min-width:0;box-shadow:inset -1px -1px 0 var(--line)}
 .stat span{display:block;color:var(--muted);font-size:11px}
 .stat b{font-size:15px;font-weight:500}
 .big{font-size:30px;font-weight:600;line-height:1.1}
-.seg{display:flex;flex-wrap:wrap;gap:3px}.seg button{font-size:11px;padding:3px 8px}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.seg{display:flex;flex-wrap:wrap;gap:3px}.seg button{font-size:11px;padding:3px 8px}
 svg{display:block;width:100%;height:auto}
 svg text{fill:var(--muted);font:11px "IBM Plex Mono",ui-monospace,monospace}
 .tag{display:inline-block;font-size:10.5px;padding:0 5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -67,7 +69,7 @@ ul{margin:0;padding-left:18px}
 </head>
 <body>
 <div class="wrap">
-<div class="bar1"><h1>Neo research desk</h1><input id="cmd" list="names" placeholder="Type a company and press Enter ( / )" aria-label="Go to company" autocomplete="off"><datalist id="names"></datalist><span class="asof">Snapshot, 16 Dec 2026. Not live.</span></div>
+<div class="bar1"><h1>Neo research desk</h1><input id="cmd" list="names" placeholder="Type a company and press Enter ( / )" aria-label="Go to company" autocomplete="off"><datalist id="names"></datalist><span class="asof">Snapshot, 18 Dec 2026. Not live.</span></div>
 <div class="tape" id="tape" aria-label="Share price snapshots"></div>
 <nav id="tabs" aria-label="Sections"></nav>
 <main id="view" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"></main>
@@ -77,8 +79,22 @@ ul{margin:0;padding-left:18px}
 const CO=[
 ["openai","OpenAI","Lab","ChatGPT and API"],["anthropic","Anthropic","Lab","Claude models"],["xai","xAI","Lab","Grok, inside SpaceX"],["deepseek","DeepSeek","Lab","Chinese open-weight models"],["moonshot","Moonshot AI","Lab","Kimi models"],["mistral","Mistral AI","Lab","French model maker"],["cohere","Cohere","Lab","Enterprise models"],["zhipu","Zhipu (Z.ai)","Lab","Chinese lab, listed in Hong Kong"],["minimax","MiniMax","Lab","Chinese lab, listed in Hong Kong"],
 ["tml","Thinking Machines","Lab","Research lab"],["ssi","Safe Superintelligence","Lab","Research lab"],["reflection","Reflection AI","Lab","Open-weight models"],["ami","AMI Labs","Lab","World models"],["ineffable","Ineffable Intelligence","Lab","Research lab"],
-["coreweave","CoreWeave","Cloud","GPU cloud, CRWV"],["nebius","Nebius","Cloud","GPU cloud, NBIS"],["iren","IREN","Cloud","Bitcoin miner turned AI cloud"],["spacex","SpaceX","Cloud","Colossus compute rental"],["crusoe","Crusoe","Cloud","AI data centres and cloud"],["nscale","Nscale","Cloud","London neocloud"],["lambda","Lambda","Cloud","GPU cloud"],["fluidstack","Fluidstack","Cloud","AI compute builder"],["together","Together AI","Cloud","Open-model cloud"],["elice","Elice","Cloud","Korean AI cloud"],["aws","AWS","Benchmark","Hyperscaler, for scale only"]];
+["coreweave","CoreWeave","Cloud","GPU cloud, CRWV"],["nebius","Nebius","Cloud","GPU cloud, NBIS"],["iren","IREN","Cloud","Bitcoin miner turned AI cloud"],["spacex","SpaceX","Cloud","Colossus compute rental"],["crusoe","Crusoe","Cloud","AI data centres and cloud"],["nscale","Nscale","Cloud","London neocloud"],["lambda","Lambda","Cloud","GPU cloud"],["fluidstack","Fluidstack","Cloud","AI compute builder"],["together","Together AI","Cloud","Open-model cloud"],["elice","Elice","Cloud","Korean AI cloud"],["oracle","Oracle Cloud","Cloud","OCI, ORCL"],["google","Google Cloud","Cloud","Alphabet cloud unit, GOOGL"],["sharon","Sharon AI","Cloud","GPU cloud, SHAZ"],
+["aws","AWS","Benchmark","Hyperscaler, for scale only"],
+["micron","Micron","Memory","DRAM, HBM and NAND, MU"],["skhynix","SK hynix","Memory","HBM, DRAM and NAND (with Solidigm), SKHY"],["samsung","Samsung Electronics","Memory","DRAM, HBM and NAND, plus other chips"],["sandisk","SanDisk","Memory","NAND flash only, SNDK"],["kioxia","Kioxia","Memory","NAND flash, Tokyo 285A"],["ymtc","YMTC","Memory","China NAND flash, IPO filed"]];
 const S={
+orc:["Vested Finance","https://vestedfinance.com/blog/us-stocks/oracle-q2-fy2027-results-cloud-revenue-jumps-80-free-cash-flow-falls/"],
+goo:["GuruFocus","https://www.gurufocus.com/news/9149651/alphabet-inc-goog-q3-2026-earnings-call-highlights-cloud-revenue-doubles-gemini-hits-1-billion-users-and-capex-surges-toward-205-billion"],
+shz:["Sharon AI Q3 (KuCoin News)","https://www.kucoin.com/news/flash/sharon-ai-reports-q3-2026-financial-and-operational-results"],
+kx:["Kioxia Q2 FY26 (Investing.com)","https://www.investing.com/news/company-news/kioxia-q2-fy2026-slides-record-revenue-tops-full-fy2025-stock-falls-93CH-4989453"],
+kxp:["AI Stock Wire","https://aistockwire.com/blog/kioxia-285a-stock-falls-outlook-nand-prices-stall-november-2026"],
+sndr:["Storage Newsletter","https://www.storagenewsletter.com/2026/11/10/sandisk-fiscal-1q27-financial-results/"],
+ymtc:["KrASIA","https://kr-asia.com/ymtc-parent-seeks-usd-4-9-billion-shanghai-ipo-on-ai-memory-boom"],
+mu:["Micron Q1 FY27 (Quartz)","https://qz.com/micron-record-revenue-guidance-ai-memory-demand-121726"],
+mu8k:["Micron 8-K (SEC)","https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm"],
+skh:["SK hynix Q3 call (GuruFocus)","https://www.gurufocus.com/news/9150253/sk-hynix-inc-skhy-q3-2026-earnings-call-highlights-record-krw1046-trillion-revenue-and-80-operating-margin-as-hbm4-ramps"],
+sam:["Samsung Q3 facts (VLSI.kr)","https://www.vlsi.kr/en/samsung-q3-2026-earnings-11-facts-en/"],
+snd:["24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
 nbcall:["Nebius Q3 call transcript","https://www.fool.com/earnings/call-transcripts/2026/11/12/nebius-group-nbis-q3-2026-earnings-call-transcript/"],
 crwv:["DataCenterFeed","https://datacenterfeed.com/article/coreweave-q3-backlog-power-capex-debt-strategy-november-2026"],
 nbis:["Nebius 6-K (SEC)","https://www.sec.gov/Archives/edgar/data/0001513845/000110465926126008/tm2629571d1_ex99-1.htm"],
@@ -116,6 +132,58 @@ neo:["FutureSearch","https://futuresearch.ai/app/p/a/neolab-capital-raised-2028"
 /* ---- data points: company, category, metric, period, value, number ($B or GW), confidence, note, source ---- */
 const R="Reported",C="Company-stated",E="Estimate",P="Projection",H="Headline only";
 const D=[
+["nscale","Revenue","Annualised revenue (half-year x 2)","H1 2026","$281M",0.281,E,"Calculated; no ARR was reported","nscale"],
+["minimax","Revenue","Annualised revenue (half-year x 2)","H1 2026","$233M",0.233,E,"Calculated; no ARR was reported","kr"],
+["ymtc","Revenue","Annualised revenue (quarter x 4)","Q1 2026","about $28.8B",28.8,E,"Calculated from the source's $7.2B conversion","ymtc"],
+["lambda","Revenue","Annual revenue (expected, no ARR reported)","FY2026","over $1.5B",1.5,P,"Full-year figure used as the run-rate","lambda"],
+["fluidstack","Revenue","Annual revenue (projected, no ARR reported)","2026","$660M",0.66,P,"Full-year figure used as the run-rate","fluid"],
+["oracle","Revenue","OCI (cloud infrastructure) revenue","Q2 FY27 (to 30 Nov 2026)","$10.0B",10,R,"Up 146% year on year","orc"],
+["oracle","Revenue","Annualised OCI (quarter x 4)","Q2 FY27","$40B",40,E,"Calculated","orc"],
+["oracle","Revenue","Total revenue","Q2 FY27","$22.1B",22.1,R,"Up 38%. Cloud $14.3B, up 80%","orc"],
+["oracle","Profit","Net income","Q2 FY27","$4.96B",4.96,R,"Down 19%","orc"],
+["oracle","Demand","Remaining performance obligations","30 Nov 2026","$638B",638,R,"$42B of new cloud contracts in the quarter","orc"],
+["oracle","Capex","Capex","Q2 FY27","$30.8B",30.8,R,"FY27 guidance $90B to $95B","orc"],
+["oracle","Profit","Free cash flow","Q2 FY27","-$24.4B",-24.4,R,"","orc"],
+["google","Revenue","Google Cloud revenue","Q3 2026","$30.7B",30.7,R,"Up 103% year on year","goo"],
+["google","Revenue","Annualised (quarter x 4)","Q3 2026","$122.8B",122.8,E,"Calculated","goo"],
+["google","Profit","Cloud operating income","Q3 2026","$11.1B",11.1,R,"36.2% margin","goo"],
+["google","Demand","Cloud backlog","Q3 2026","$561B",561,R,"Just over 55% to be recognised within 24 months","goo"],
+["google","Capex","Alphabet capex guidance","FY2026","$195B to $205B",200,P,"Company-wide; Q3 capex was $51.4B","goo"],
+["sharon","Revenue","Quarterly revenue","Q3 2026","$9.9M",.0099,R,"Up 414% on the quarter","shz"],
+["sharon","Revenue","ARR","Sep 2026","about $500M",.5,C,"Guided to about $400M to $450M by Jan 2027 as deployments ramp","shz"],
+["sharon","Profit","Net loss","Q3 2026","-$43.8M",-0.0438,R,"Adjusted EBITDA loss $25.8M","shz"],
+["sharon","Demand","Take-or-pay contract with an AI lab","Q3 2026","$1.32B",1.32,C,"Five years","shz"],
+["sharon","Demand","Total contract value","Dec 2026","about $9.6B",9.6,C,"Over about 5.5 years, company figure","shz"],
+["sharon","Power","Contracted capacity","Nov 2026","129 MW",.129,C,"About 30 MW billing from Jan 2027; 212 MW planned for 2027","shz"],
+["kioxia","Revenue","Quarterly revenue","Jul to Sep 2026","JPY 2,480B",null,R,"Up 453% year on year, 40% on the quarter","kx"],
+["kioxia","Profit","Operating profit, non-GAAP","Jul to Sep 2026","JPY 1,988B",null,R,"80% margin","kx"],
+["kioxia","Profit","Net profit, non-GAAP","Jul to Sep 2026","JPY 1,349B",null,R,"","kx"],
+["kioxia","Revenue","Revenue guidance","Oct to Dec 2026","JPY 2,500B",null,P,"About 1% growth. Operating profit guided to JPY 2,000B, below analyst hopes","kx"],
+["kioxia","Valuation","Share price","2 Nov 2026","JPY 11,685",null,R,"Fell 13% after the results","kxp"],
+["ymtc","Revenue","Quarterly revenue","Q1 2026","RMB 48.2B",7.2,R,"First time disclosed. Source gives about $7.2B","ymtc"],
+["ymtc","Profit","Net profit","Q1 2026","RMB 36.7B",5.4,R,"More than all of 2025. Source gives about $5.4B","ymtc"],
+["ymtc","Funding","Planned IPO size","Aug 2026","at least RMB 33B",4.9,P,"Shanghai STAR Market. Not yet listed; no valuation given","ymtc"],
+["ymtc","Demand","NAND market share","Apr to Jun 2026","about 14%",null,E,"Counterpoint, via KrASIA. Samsung about 25%, SK hynix with Solidigm 22%","ymtc"],
+["sandisk","Revenue","Quarterly revenue","Fiscal Q1 2027","$11.0B",11,R,"Up 23% on the quarter, 378% on the year","sndr"],
+["sandisk","Revenue","Annualised (quarter x 4)","Fiscal Q1 2027","$44B",44,E,"Calculated","sndr"],
+["sandisk","Profit","GAAP net income","Fiscal Q1 2027","$8.1B",8.1,R,"","sndr"],
+["sandisk","Revenue","Revenue guidance","Fiscal Q2 2027","$12.2B to $12.6B",12.4,P,"Midpoint charted","sndr"],
+["micron","Revenue","Quarterly revenue","Q1 FY27 (to 3 Dec 2026)","$63.61B",63.61,R,"Record. About 4.7x a year earlier ($13.64B)","mu"],
+["micron","Revenue","Annualised (quarter x 4)","Q1 FY27","$254B",254.4,E,"Calculated","mu"],
+["micron","Profit","GAAP net income","Q1 FY27","$47.21B",47.21,R,"$41.19 per diluted share","mu"],
+["micron","Revenue","Revenue guidance","Q2 FY27","$68B ± $1.5B",68,P,"Gross margin guided to about 87%","mu"],
+["micron","Demand","HBM supply for 2027","Dec 2026","Mostly contracted",null,C,"No HBM revenue figure given","mu"],
+["skhynix","Revenue","Quarterly revenue","Q3 2026","KRW 104.6T",null,R,"Up 328% year on year. First quarter above KRW 100T","skh"],
+["skhynix","Profit","Operating profit","Q3 2026","KRW 83.3T",null,R,"80% operating margin","skh"],
+["skhynix","Profit","Net income","Q3 2026","KRW 39.8T",null,R,"After KRW 32.6T net non-operating expenses","skh"],
+["skhynix","Demand","Long-term agreements","2027 to 2028","Over 50% of capacity",null,C,"","skh"],
+["skhynix","Power","HBM4 status","Q3 2026","In mass production",null,C,"Expected to pass HBM3E in shipments in Q4","skh"],
+["samsung","Revenue","Consolidated revenue","Q3 2026","KRW 195.25T",null,R,"","sam"],
+["samsung","Profit","Operating profit","Q3 2026","KRW 107.44T",null,R,"First quarter above KRW 100T","sam"],
+["samsung","Revenue","Memory revenue","Q3 2026","KRW 140.7T",null,R,"Memory operating profit not disclosed","sam"],
+["samsung","Profit","Net profit","Q3 2026","KRW 75.14T",null,R,"","sam"],
+["samsung","Demand","HBM supply for 2027","Q3 2026","Sold out",null,C,"HBM4 was 60% of HBM revenue in Q3","sam"],
+["sandisk","Valuation","Market cap","4 Dec 2026","$116.6B",116.6,R,"8-for-1 split took effect 19 Nov","snd"],
 ["anthropic","Revenue","Run-rate revenue","31 Oct 2026","about $81B",81,R,"From a third-party analysis of SEC filings","antipo"],
 ["anthropic","Revenue","Quarterly revenue","Q3 2026","$16.96B",16.96,R,"Up 47% on Q2","antq"],
 ["anthropic","Profit","GAAP operating loss","Q3 2026","-$567M",-0.567,R,"","antq"],
@@ -337,9 +405,15 @@ const RATINGS = {
   elice: { grade: "none", note: "Elice is listing on KOSDAQ. No credit rating from Korean or international agencies was found.", rows: [] }
 };
 /* code, listing */
-const CODE={openai:["OPENAI","Private"],anthropic:["ANT","Nasdaq"],xai:["XAI","In SpaceX"],deepseek:["DEEPSEEK","Private"],moonshot:["MOONSHOT","Private"],mistral:["MISTRAL","Private"],cohere:["COHERE","Private"],zhipu:["ZHIPU","Hong Kong"],minimax:["MINIMAX","Hong Kong"],tml:["TML","Private"],ssi:["SSI","Private"],reflection:["REFLECT","Private"],ami:["AMI","Private"],ineffable:["INEFF","Private"],coreweave:["CRWV","Nasdaq"],nebius:["NBIS","Nasdaq"],iren:["IREN","Nasdaq"],spacex:["SPCX","Nasdaq"],crusoe:["CRUSOE","Private"],nscale:["NSCALE","IPO filed"],lambda:["LAMBDA","Private"],fluidstack:["FLUID","Private"],together:["TOGETHER","Private"],elice:["ELICE","KOSDAQ"],aws:["AMZN","Nasdaq"]};
+const CODE={oracle:["ORCL","NYSE"],google:["GOOGL","Nasdaq"],sharon:["SHAZ","Nasdaq"],kioxia:["285A","Tokyo"],ymtc:["YMTC","IPO filed"],micron:["MU","Nasdaq"],skhynix:["SKHY","Nasdaq"],samsung:["005930","Korea"],sandisk:["SNDK","Nasdaq"],openai:["OPENAI","Private"],anthropic:["ANT","Nasdaq"],xai:["XAI","In SpaceX"],deepseek:["DEEPSEEK","Private"],moonshot:["MOONSHOT","Private"],mistral:["MISTRAL","Private"],cohere:["COHERE","Private"],zhipu:["ZHIPU","Hong Kong"],minimax:["MINIMAX","Hong Kong"],tml:["TML","Private"],ssi:["SSI","Private"],reflection:["REFLECT","Private"],ami:["AMI","Private"],ineffable:["INEFF","Private"],coreweave:["CRWV","Nasdaq"],nebius:["NBIS","Nasdaq"],iren:["IREN","Nasdaq"],spacex:["SPCX","Nasdaq"],crusoe:["CRUSOE","Private"],nscale:["NSCALE","IPO filed"],lambda:["LAMBDA","Private"],fluidstack:["FLUID","Private"],together:["TOGETHER","Private"],elice:["ELICE","KOSDAQ"],aws:["AMZN","Nasdaq"]};
 /* price snapshots: price, change %, market cap, 52w low, 52w high, when, source name, url */
 const Q={
+oracle:[97.18,.43,"$303.0B",92.27,250.25,"11 Dec close","StockAnalysis","https://stockanalysis.com/stocks/orcl/"],
+google:[268.85,-1.15,"$3.31T (all of Alphabet)",262.07,408.61,"11 Dec close","StockAnalysis","https://stockanalysis.com/stocks/googl/"],
+sharon:[17.28,3.41,"$0.66B (27 Nov)",1.9,139,"27 Nov","StockAnalysis","https://stockanalysis.com/stocks/shaz/"],
+micron:[739.65,-2.26,"$839.5B",221.69,1255,"14 Dec close","StockAnalysis","https://stockanalysis.com/stocks/mu/"],
+skhynix:[138.5,5,"$591.5B (27 Nov)",101.91,199.87,"3 Dec, afternoon","24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
+sandisk:[99.62,11,"$116.6B (4 Dec)",23.71,294.3,"3 Dec, afternoon","24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
 coreweave:[41.24,4.3,"$19.2B",37.40,138.25,"15 Dec, intraday","MarketBeat","https://www.marketbeat.com/instant-alerts/price-coreweave-nasdaq-crwv-stock-jumps-43-heres-what-happened-2026-12-15/"],
 nebius:[87.99,4.3,"$24.7B (11 Dec)",73.52,299.86,"15 Dec, early trade","24/7 Wall St.","https://247wallst.com/investing/2026/12/15/nebius-is-down-24-in-a-month-even-after-todays-4-bounce-what-will-it-take-to-get-nbis-stock-back-to-115/"],
 iren:[12.18,5.5,"$5.09B",11.34,70.71,"15 Dec, intraday","MarketBeat","https://www.marketbeat.com/instant-alerts/price-iren-nasdaq-iren-stock-jumps-55-heres-what-happened-2026-12-15/"],
@@ -347,7 +421,7 @@ anthropic:[121.64,4.68,"$1.66T",73.85,128.27,"11 Dec close","StockAnalysis","htt
 spacex:[132.01,-4.85,"$1.79T",104.83,225.64,"4 Dec close","StockAnalysis","https://stockanalysis.com/stocks/spcx/"]};
 const mi=(y,m)=>y*12+m-1;
 /* run-rate history, $B */
-const ARR={openai:[[2024,12,6],[2025,12,20],[2026,2,25],[2026,7,40],[2026,9,50],[2026,11,50]],
+const ARR={sharon:[[2026,9,.5]],openai:[[2024,12,6],[2025,12,20],[2026,2,25],[2026,7,40],[2026,9,50],[2026,11,50]],
 anthropic:[[2025,1,1],[2025,8,5],[2025,12,9],[2026,2,14],[2026,4,30],[2026,5,47],[2026,7,65],[2026,10,81]],
 xai:[[2025,12,.35],[2026,6,.5]],deepseek:[[2025,12,.012],[2026,7,.45],[2026,9,1]],moonshot:[[2026,4,.2],[2026,6,.3],[2026,8,1],[2026,10,1]],
 mistral:[[2025,1,.02],[2025,12,.312],[2026,7,.4]],cohere:[[2026,2,.24]],zhipu:[[2026,7,1]],tml:[[2026,9,.1]]};
@@ -366,22 +440,28 @@ nscale:[["H1 25","H1 26"],[.0104,.1406],"Half-years."],
 fluidstack:[["2024","2025","2026"],[.0662,.2,.66],"2024 audited, 2025 expected, 2026 projected."],
 lambda:[["FY 26"],[1.5],"Expected, not yet reported."]};
 /* reported ARR for clouds that publish one */
+
 const CARR={nebius:[["Q4 25","Q1 26","Q2 26"],[1.2,1.9,3],"Company-reported ARR."],iren:[["Jun 26","Aug 26"],[.5,1],"Company-reported ARR."]};
+CARR.micron=[["Q1 FY26","Q1 FY27"],[54.6,254.4],"Calculated: quarterly revenue x 4."];REV.micron=[["Q1 FY26","Q1 FY27"],[13.64,63.61],"Fiscal quarters a year apart."];
+REV.sandisk=[["FQ1 27"],[11.0],"Fiscal quarter. A prior-year figure was not collected."];CARR.sandisk=[["FQ1 27"],[44],"Calculated: quarterly revenue x 4."];REV.ymtc=[["Q1 26"],[7.2],"One quarter, converted by the source."];
+CARR.oracle=[["Q2 FY27"],[40],"Calculated: OCI revenue x 4."];REV.oracle=[["Q2 FY26","Q2 FY27"],[4.07,10.0],"Q2 FY26 is derived from the reported 146% growth."];CARR.google=[["Q3 26"],[122.8],"Calculated: quarterly revenue x 4."];REV.google=[["Q3 25","Q3 26"],[15.12,30.7],"Q3 25 is derived from the reported 103% growth."];REV.sharon=[["Q2 26","Q3 26"],[.00192,.0099],"Q2 26 is derived from the reported 414% growth."];
+CARR.nscale=[["H1 26"],[.281],"No reported ARR. Calculated as half-year revenue x 2."];CARR.minimax=[["H1 26"],[.233],"No reported ARR. Calculated as half-year revenue x 2."];CARR.ymtc=[["Q1 26"],[28.8],"No reported ARR. Quarterly revenue x 4, using the source's USD conversion."];CARR.lambda=[["FY26"],[1.5],"No reported ARR. Expected full-year revenue used as the run-rate."];CARR.fluidstack=[["2026"],[.66],"No reported ARR. Projected full-year revenue used as the run-rate."];
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const byId=Object.fromEntries(CO.map(c=>[c[0],c]));
 const SITEID={crwv:"coreweave",nbis:"nebius",spacex:"spacex",iren:"iren",aws:"aws",elice:"elice"};
 const sites=Object.entries(SITES).flatMap(([k,a])=>a.map(s=>({...s,co:SITEID[k]})));
-const inSec=(c,s)=>s==="lab"?c[2]==="Lab":c[2]!=="Lab";
+const SECT={lab:["Lab"],cloud:["Cloud","Benchmark"],memory:["Memory"]},SNAME={lab:"Neo Lab",cloud:"Neo Cloud",memory:"Memory"};
+const inSec=(c,s)=>SECT[s].includes(c[2]);
 const pts=id=>D.filter(d=>d[0]===id);
 const find=(id,re)=>pts(id).find(d=>re.test(d[2]));
 const tag=b=>`<span class="tag ${b===E||b===P?"w":""}">${b}</span>`;
 const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const pct=v=>v==null?"":`<span class="${v>=0?"up":"down"}">${v>=0?"▲":"▼"} ${Math.abs(v).toFixed(1)}%</span>`;
 const money=v=>v==null?"–":v>=1000?"$"+(v/1000).toFixed(2)+"T":v>=1?"$"+(+v.toFixed(v>=100?0:1))+"B":"$"+Math.round(v*1000)+"M";
-const st={sec:"lab",sel:{lab:"anthropic",cloud:"coreweave"},ch:"",sort:{k:"run",d:-1},q:"",fsec:"",cat:"",metric:0};
+const st={per:{arr:"q",rev:"q",pwr:"q"},sec:"lab",sel:{lab:"anthropic",cloud:"coreweave",memory:"micron"},ch:"",sort:{k:"run",d:-1},q:"",fsec:"",cat:"",metric:0};
 /* board values */
 /* revenue shown when there is no true run-rate: value, what it is */
-const ALT={nscale:[.141,"H1 26 half-year"],minimax:[.117,"H1 26 half-year"],lambda:[1.5,"FY26 expected"],fluidstack:[.66,"2026 projection"],together:[1.15,"Bookings"]};
+const ALT={oracle:[40,"OCI Q2 FY27 x4"],google:[122.8,"Cloud Q3 x4"],sandisk:[44,"FQ1 27 x4"],ymtc:[28.8,"Q1 26 x4"],micron:[254.4,"Q1 FY27 x4"],nscale:[.281,"H1 26 x2"],minimax:[.233,"H1 26 x2"],lambda:[1.5,"FY26 expected"],fluidstack:[.66,"2026 projection"],together:[1.15,"Bookings"]};
 const RUN=id=>{if(ARR[id]){const a=ARR[id].at(-1);return[a[2],`Run-rate, ${MON[a[1]-1]} ${String(a[0]).slice(2)}`,true]}if(QREV[id])return[+(QREV[id][1].at(-1)*4).toFixed(2),"Q3 x4",true];return ALT[id]?[...ALT[id],false]:[null,"",false]};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const VAL=id=>{if(Q[id])return[null,Q[id][2],"Market cap"];const d=pts(id).find(x=>x[1]==="Valuation");return d?[d[5],d[4],/target|sought|consider|talks|pre-money|weighed/i.test(d[2]+d[7])?"Proposed or pre-money":"Valuation"]:[null,"–",""]};
@@ -394,14 +474,15 @@ function board(){const list=CO.filter(c=>inSec(c,st.sec));const k=st.sort.k;
  const key={name:c=>c[1],px:c=>Q[c[0]]?.[0],chg:c=>Q[c[0]]?.[1],run:c=>RUN(c[0])[0],val:c=>capNum(c[0])}[k];
  list.sort((a,b)=>{const x=key(a),y=key(b);if(x==null)return 1;if(y==null)return-1;return(typeof x==="string"?x.localeCompare(y):x-y)*st.sort.d});
  const th=(k,l,n)=>`<th class="${n?"n":""}"><button data-sort="${k}">${l}${st.sort.k===k?(st.sort.d>0?" ↑":" ↓"):""}</button></th>`;
- return`<section class="panel"><div class="ph"><h2>${st.sec==="lab"?"Neo Lab":"Neo Cloud"} board</h2><span class="m">${list.length} companies</span></div><div class="scroll"><table style="min-width:520px"><thead><tr>${th("name","Company")}${th("px","Last",1)}${th("run","Revenue",1)}${th("val","Value",1)}<th>Trend</th></tr></thead><tbody>${list.map(c=>{const id=c[0],q=Q[id],r=RUN(id),v=VAL(id);return`<tr data-co="${id}" aria-selected="${st.sel[st.sec]===id}"><td><button class="tk">${CODE[id][0]}</button><span class="sub">${c[1]}${c[2]==="Benchmark"?" (benchmark)":""}</span></td><td class="n">${q?`$${q[0].toFixed(2)}<span class="sub">${pct(q[1])}</span>`:`<span class="m">${CODE[id][1]}</span>`}</td><td class="n">${money(r[0])}<span class="sub">${r[1]}</span></td><td class="n">${v[1].replace(/ \(.*\)/,"").replace(/^(about|over|up to) /,"~")}<span class="sub">${v[2]}</span></td><td>${spark(series(id))}</td></tr>`}).join("")}</tbody></table></div></section>`}
-function chart(labels,vals,type,fmt){const W=560,H=210,L=52,B=24,T=16;const v=vals.filter(x=>x!=null);if(!v.length)return"";const mx=Math.max(...v)*1.12;
+ return`<section class="panel board"><div class="ph"><h2>${SNAME[st.sec]} board</h2><span class="m">${list.length} companies</span></div><div class="scroll"><table style="min-width:520px"><thead><tr>${th("name","Company")}${th("px","Last",1)}${th("run","Revenue",1)}${th("val","Value",1)}<th>Trend</th></tr></thead><tbody>${list.map(c=>{const id=c[0],q=Q[id],r=RUN(id),v=VAL(id);return`<tr data-co="${id}" aria-selected="${st.sel[st.sec]===id}"><td><button class="tk">${CODE[id][0]}</button><span class="sub">${c[1]}${c[2]==="Benchmark"?" (benchmark)":""}</span></td><td class="n">${q?`$${q[0].toFixed(2)}<span class="sub">${pct(q[1])}</span>`:`<span class="m">${CODE[id][1]}</span>`}</td><td class="n">${money(r[0])}<span class="sub">${r[1]}</span></td><td class="n">${v[1].replace(/ \(.*\)/,"").replace(/^(about|over|up to) /,"~")}<span class="sub">${v[2]}</span></td><td>${spark(series(id))}</td></tr>`}).join("")}</tbody></table></div></section>`}
+const NARROW=()=>innerWidth<700;
+function chart(labels,vals,type,fmt){const nw=NARROW(),W=nw?340:560,H=nw?220:210,L=nw?46:52,B=24,T=16;const v=vals.filter(x=>x!=null);if(!v.length)return"";const mx=Math.max(...v)*1.12;
  const y=x=>T+(H-T-B)*(1-x/mx),n=labels.length,step=(W-L-8)/n,x=i=>L+step*(i+.5);
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${labels.map((l,i)=>vals[i]==null?"":l+" "+fmt(vals[i])).join(", ")}">`;
  for(let g=0;g<=4;g++){const t=mx*g/4;s+=`<line x1="${L}" x2="${W-8}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`}
  if(type==="bar")vals.forEach((a,i)=>{if(a!=null)s+=`<rect x="${x(i)-step*.3}" y="${y(a)}" width="${step*.6}" height="${y(0)-y(a)}" fill="var(--amber)"><title>${labels[i]}: ${fmt(a)}</title></rect>`});
  else{const p=vals.map((a,i)=>a==null?null:[x(i),y(a)]).filter(Boolean);s+=`<path d="M${p[0][0]} ${y(0)} ${p.map(q=>"L"+q.join(" ")).join(" ")} L${p.at(-1)[0]} ${y(0)}Z" fill="var(--amber)" opacity=".13"/><polyline points="${p.join(" ")}" fill="none" stroke="var(--amber)" stroke-width="2"/>`;vals.forEach((a,i)=>{if(a!=null)s+=`<circle cx="${x(i)}" cy="${y(a)}" r="3.5" fill="var(--amber)"><title>${labels[i]}: ${fmt(a)}</title></circle>`})}
- const skip=Math.ceil(n/7);labels.forEach((l,i)=>{if((n-1-i)%skip===0)s+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle">${l}</text>`});
+ const skip=Math.ceil(n/(nw?5:7));labels.forEach((l,i)=>{if((n-1-i)%skip===0)s+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle">${l}</text>`});
  const last=vals.reduce((a,v,i)=>v==null?a:i,0);s+=`<text x="${x(last)}" y="${y(vals[last])-8}" text-anchor="middle" style="fill:var(--fg)">${fmt(vals[last])}</text>`;
  return s+"</svg>"}
 function arrData(id){
@@ -409,25 +490,37 @@ function arrData(id){
  if(CARR[id])return CARR[id];
  if(QREV[id])return[QTR,QREV[id][1].map(x=>x==null?null:+(x*4).toFixed(3)),"No reported ARR. Calculated as quarterly revenue x 4."];
  return null}
-function charts(id){const a=arrData(id),r=QREV[id]?[QTR,QREV[id][1],QREV[id][0]+" by calendar quarter."]:REV[id];
- const block=(title,d,type)=>`<div><b class="am">${title}</b>${d?chart(d[0],d[1],type,money)+`<span class="m">${d[2]}</span>`:'<div class="m">No figure collected.</div>'}</div>`;
- return block("ARR",a,"line")+block("Revenue",r,"bar")+(PWR[id]?`<div><b class="am">Power</b>${chart(QTR,PWR[id][1],"line",v=>+v.toFixed(1)+" GW")}<span class="m">${PWR[id][0]}.</span></div>`:"")}
+function ann(d,kind){if(!d)return d;const[L,V,N]=d,yr=l=>{const m=/(\d{2})$/.exec(l);return m?2000+ +m[1]:null},g={},ord=[];
+ L.forEach((l,i)=>{const y=yr(l);if(y==null)return;if(!g[y]){g[y]=[];ord.push(y)}g[y].push([l,V[i]])});
+ if(!ord.length||ord.length===L.length&&kind==="last"&&L.every(l=>!/^Q\d /.test(l)&&!/^[A-Z][a-z]{2} /.test(l)))return[L,V,N+" Annual view: periods are already one per year or half-year, shown as collected."];
+ const qtr=L.every(l=>/^Q\d \d\d$/.test(l)),outL=[],outV=[];
+ ord.forEach(y=>{const p=g[y],vals=p.map(x=>x[1]);
+  if(kind==="last"){const v=vals.filter(x=>x!=null);if(v.length){outL.push(String(y));outV.push(v.at(-1))}return}
+  if(!qtr)return;const full=vals.length===4&&vals.every(x=>x!=null);
+  if(full){outL.push(String(y));outV.push(+vals.reduce((a,b)=>a+b,0).toFixed(3))}
+  else if(y===ord.at(-1)&&vals.every(x=>x!=null)){outL.push(y+" YTD");outV.push(+vals.reduce((a,b)=>a+b,0).toFixed(3))}});
+ if(!outL.length)return[L,V,N+" No full-year split collected, so the periods are shown as reported."];
+ return[outL,outV,kind==="last"?"Year-end value: the latest point in each year.":"Calendar-year total. YTD is the quarters reported so far."]}
+function charts(id){let a=arrData(id),r=QREV[id]?[QTR,QREV[id][1],QREV[id][0]+" by calendar quarter."]:REV[id];const P=st.per;if(P.arr==="a")a=ann(a,"last");if(P.rev==="a")r=ann(r,"sum");
+ const tog=k=>`<span class="seg" role="group" aria-label="Chart period"><button data-per="${k}:q" aria-pressed="${P[k]!=="a"}">Quarterly</button><button data-per="${k}:a" aria-pressed="${P[k]==="a"}">Annual</button></span>`;
+ const block=(title,d,type,k)=>`<div class="ch"><div class="chh"><b class="am">${title}</b>${tog(k)}</div>${d?chart(d[0],d[1],type,money)+`<span class="m">${d[2]}</span>`:'<div class="m">No figure collected.</div>'}</div>`;
+ return block("ARR",a,"line","arr")+block("Revenue",r,"bar","rev")+(PWR[id]?(()=>{const pd=P.pwr==="a"?ann([QTR,PWR[id][1],PWR[id][0]],"last"):[QTR,PWR[id][1],PWR[id][0]];return`<div class="ch"><div class="chh"><b class="am">Power</b>${tog("pwr")}</div>${chart(pd[0],pd[1],"line",v=>+v.toFixed(1)+" GW")}<span class="m">${PWR[id][0]}${P.pwr==="a"?", year-end":""}.</span></div>`})():"")}
 function quote(){const id=st.sel[st.sec],c=byId[id],q=Q[id],r=RUN(id),v=VAL(id),s=sites.filter(x=>x.co===id),k=Object.keys(SITEID).find(k=>SITEID[k]===id),rt=k&&RATINGS[k],p=pts(id);
  const stat=(l,v,n)=>`<div class="stat"><span>${l}</span><b>${v}</b>${n?`<span>${n}</span>`:""}</div>`;
  const head=q?`<div><span class="big">$${q[0].toFixed(2)}</span> ${pct(q[1])}<div class="m">${q[5]}, 2026. ${ext(q[7],q[6])}</div></div>`:`<div><span class="big">${money(r[0])}</span> <span class="m">${r[1]||"revenue not collected"}</span></div>`;
  const tiles=[];if(q){tiles.push(stat("Market cap",q[2]),stat("52-week range",`$${q[3]} – $${q[4]}`,"As of 4 to 11 Dec"))}else tiles.push(stat(v[2]||"Valuation",v[1]));
  tiles.push(stat("Revenue",money(r[0]),r[1]),stat("Listing",CODE[id][1]));
  const seen=new Set(["Revenue","Valuation"]);p.forEach(d=>{if(!seen.has(d[1])){seen.add(d[1]);tiles.push(stat(d[2],d[4],d[3]))}});
- return`<section class="panel" id="quote"><div class="ph"><h2>${CODE[id][0]} · ${c[1]}</h2><span class="m">${c[3]}</span></div><div class="pb">${head}${q?`<div style="height:6px;background:var(--line);position:relative" aria-hidden="true"><i style="position:absolute;top:-2px;height:10px;width:3px;background:var(--amber);left:${Math.max(0,Math.min(99,(q[0]-q[3])/(q[4]-q[3])*100))}%"></i></div>`:""}${charts(id)}<div class="tiles">${tiles.join("")}</div>
+ return`<section class="panel" id="quote"><div class="ph"><h2>${CODE[id][0]} · ${c[1]}</h2><span class="m">${c[3]}</span></div><div class="pb">${head}${q?`<div style="height:6px;background:var(--line);position:relative" aria-hidden="true"><i style="position:absolute;top:-2px;height:10px;width:3px;background:var(--amber);left:${Math.max(0,Math.min(99,(q[0]-q[3])/(q[4]-q[3])*100))}%"></i></div>`:""}${charts(id)}</div></section>`+`<section class="panel" id="detail"><div class="ph"><h2>${CODE[id][0]} · Details</h2><span class="m">${p.length} data points</span></div><div class="pb"><div class="tiles">${tiles.join("")}</div>
  ${rt?`<div><b class="am">Credit: ${GRADE[rt.grade]}</b> ${rt.rows.map(x=>`${x.agency} ${x.rating}`).join(" · ")}<div class="m">${rt.note}</div></div>`:""}
  <div><b class="am">All data points (${p.length})</b>${p.map(d=>`<div class="feed"><div>${d[2]} <span class="m">· ${d[3]}</span></div><b class="mono">${d[4]}</b><div class="m">${d[7]} ${ext(S[d[8]][1],S[d[8]][0])}</div><div>${tag(d[6])}</div></div>`).join("")}</div>
  ${s.length?`<div><b class="am">Data centre sites (${s.length})</b><div class="m">As checked on 22 October 2026.</div>${s.map(x=>`<div class="feed"><div>${x.n} <span class="m">· ${x.loc}</span><div class="m">${x.stt} ${ext(x.src[1],x.src[0])}</div></div><div class="mono">${x.cap}<div><span class="tag">${STATUS[x.st]}</span></div></div></div>`).join("")}</div>`:""}</div></section>`}
-function section(){const list=CO.filter(c=>c[2]===(st.sec==="lab"?"Lab":"Cloud"));
- const top=list.map(c=>[c,...RUN(c[0])]).filter(x=>x[3]).sort((a,b)=>b[1]-a[1])[0];
+function section(){const list=CO.filter(c=>inSec(c,st.sec));
+ const top=list.map(c=>[c,...RUN(c[0])]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
  const listed=list.filter(c=>Q[c[0]]);
  const cell=(l,v,n)=>`<div class="stat"><span>${l}</span><b>${v}</b><span>${n}</span></div>`;
- const extra=st.sec==="lab"?cell("Public with a price",listed.map(c=>CODE[c[0]][0]).join(" "),"Others private or not priced"):cell("Power reported, CoreWeave","1.7 GW","Active, 30 Sep 2026");
- return`<div class="tiles">${cell("Companies tracked",list.length,st.sec==="lab"?"AI model labs":"GPU clouds, plus AWS as benchmark")}${cell("Largest run-rate",money(top[1]),top[0][1])}${extra}${cell("Data points",D.filter(d=>list.some(c=>c[0]===d[0])).length,"Each with a source")}</div><div class="cols">${board()}${quote()}</div>`}
+ const extra=st.sec!=="cloud"?cell("Public with a price",listed.map(c=>CODE[c[0]][0]).join(" "),"Others private or not priced"):cell("Power reported, CoreWeave","1.7 GW","Active, 30 Sep 2026");
+ return`<div class="tiles">${cell("Companies tracked",list.length,{lab:"AI model labs",cloud:"GPU clouds, plus AWS as benchmark",memory:"HBM, DRAM and NAND makers"}[st.sec])}${cell("Largest revenue figure",money(top[1]),top[0][1])}${extra}${cell("Data points",D.filter(d=>list.some(c=>c[0]===d[0])).length,"Each with a source")}</div><div class="cols">${board()}${quote()}</div>`}
 const MET=[["Run-rate revenue, Neo Lab",()=>CO.filter(c=>c[2]==="Lab").map(c=>[c,RUN(c[0])[2]?RUN(c[0])[0]:null,RUN(c[0])[1]]),money],
 ["Run-rate revenue, Neo Cloud (mostly Q3 x4)",()=>CO.filter(c=>c[2]==="Cloud").map(c=>[c,RUN(c[0])[2]?RUN(c[0])[0]:null,RUN(c[0])[1]]),money],
 ["Market cap or valuation (includes proposed)",()=>CO.map(c=>[c,capNum(c[0]),VAL(c[0])[2]]),money],
@@ -437,16 +530,17 @@ function compare(){const m=MET[st.metric],r=m[1]().filter(x=>x[1]!=null).sort((a
 const rows=()=>{const w=st.q.toLowerCase().split(/\s+/).filter(Boolean);return D.filter(d=>{const c=byId[d[0]],t=[c[1],CODE[d[0]][0],d[1],d[2],d[3],d[4],d[6],d[7]].join(" ").toLowerCase();return w.every(x=>t.includes(x))&&(!st.fsec||inSec(c,st.fsec))&&(!st.cat||d[1]===st.cat)})};
 function fill(){const r=rows();$("#n").textContent=r.length+" of "+D.length;$("#tbl").innerHTML=`<table style="min-width:760px"><thead><tr><th>Company</th><th>Data point</th><th>Period</th><th class="n">Value</th><th>Confidence</th><th>Note</th><th>Source</th></tr></thead><tbody>${r.map(d=>`<tr data-co="${d[0]}"><td><button class="tk">${CODE[d[0]][0]}</button></td><td>${d[2]}<span class="sub">${d[1]}</span></td><td>${d[3]}</td><td class="n">${d[4]}</td><td>${tag(d[6])}</td><td>${d[7]}</td><td>${ext(S[d[8]][1],S[d[8]][0])}</td></tr>`).join("")||'<tr><td colspan="7">Nothing matches. Try another word or clear a filter.</td></tr>'}</tbody></table>`}
 function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""}>${l}</option>`;
- return`<section class="panel"><div class="ph"><h2>All data <span id="n" class="m"></span></h2><button id="copy">Copy as CSV</button></div><div class="pb"><div class="seg"><input id="q" type="search" placeholder="Search: power, valuation, net loss" aria-label="Search data" value="${esc(st.q)}"><select id="fsec" aria-label="Section">${o("","Both sections",st.fsec)}${o("lab","Neo Lab",st.fsec)}${o("cloud","Neo Cloud",st.fsec)}</select><select id="cat" aria-label="Category">${o("","All categories",st.cat)}${[...new Set(D.map(d=>d[1]))].sort().map(c=>o(c,c,st.cat)).join("")}</select></div><div class="scroll" id="tbl"></div></div></section>
- <section class="panel"><div class="ph"><h2>Known gaps</h2></div><div class="pb"><ul><li>Share prices are one-off snapshots on different dates. No price history, and none for AMZN, Zhipu, MiniMax or Elice.</li><li>Anthropic filing figures come from third-party summaries. Check them on SEC EDGAR.</li><li>Older history carried from two earlier trackers was not re-checked.</li><li>Not covered: more labs and clouds, GPU hourly prices, headcount and most chip counts.</li></ul></div></section>`}
-const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["compare","Compare"],["data","All data"]];
+ return`<section class="panel"><div class="ph"><h2>All data <span id="n" class="m"></span></h2><button id="copy">Copy as CSV</button></div><div class="pb"><div class="seg"><input id="q" type="search" placeholder="Search: power, valuation, net loss" aria-label="Search data" value="${esc(st.q)}"><select id="fsec" aria-label="Section">${o("","All sections",st.fsec)}${o("lab","Neo Lab",st.fsec)}${o("cloud","Neo Cloud",st.fsec)}${o("memory","Memory",st.fsec)}</select><select id="cat" aria-label="Category">${o("","All categories",st.cat)}${[...new Set(D.map(d=>d[1]))].sort().map(c=>o(c,c,st.cat)).join("")}</select></div><div class="scroll" id="tbl"></div></div></section>
+ <section class="panel"><div class="ph"><h2>Known gaps</h2></div><div class="pb"><ul><li>Share prices are one-off snapshots on different dates. No price history, and none for AMZN, Samsung, Zhipu, MiniMax or Elice.</li><li>Anthropic filing figures come from third-party summaries. Check them on SEC EDGAR.</li><li>Older history carried from two earlier trackers was not re-checked.</li><li>Not covered: more labs, clouds and memory makers (such as Kioxia, CXMT and YMTC), GPU hourly prices, headcount and most chip counts.</li></ul></div></section>`}
+const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["memory","Memory"],["compare","Compare"],["data","All data"]];
 function render(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-pressed="${st.sec===t[0]}">${t[1]}</button>`).join("");
  $("#view").innerHTML=st.sec==="compare"?compare():st.sec==="data"?dataView():section();if(st.sec==="data")fill()}
-function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();if(innerWidth<1000)$("#quote").scrollIntoView()}
+function open_(id){st.sec=byId[id][2]==="Lab"?"lab":byId[id][2]==="Memory"?"memory":"cloud";st.sel[st.sec]=id;st.ch="";render();if(innerWidth<1000)$("#quote").scrollIntoView()}
 $("#tape").innerHTML=Object.keys(Q).map(id=>`<button data-co="${id}"><b class="am">${CODE[id][0]}</b><span>${Q[id][0].toFixed(2)}</span>${pct(Q[id][1])}<span class="m">${Q[id][5].split(/,| close/)[0]}</span></button>`).join("");
 $("#names").innerHTML=CO.map(c=>`<option value="${c[1]}">${CODE[c[0]][0]}</option>`).join("");
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-ch],[data-sort],[data-co],#copy");if(!t||e.target.closest("a"))return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-ch],[data-per],[data-sort],[data-co],#copy");if(!t||e.target.closest("a"))return;const d=t.dataset;
  if(d.tab){st.sec=d.tab;st.ch="";history.replaceState(null,"","#"+d.tab);render()}
+ else if(d.per){const[k,v]=d.per.split(":");st.per[k]=v;render()}
  else if(d.ch){st.ch=d.ch;render()}
  else if(d.sort){st.sort={k:d.sort,d:st.sort.k===d.sort?-st.sort.d:d.sort==="name"?1:-1};render()}
  else if(d.co)open_(d.co);
@@ -457,6 +551,8 @@ document.addEventListener("input",e=>{const i=e.target.id;if(i==="metric"){st.me
 $("#cmd").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const w=e.target.value.trim().toLowerCase();if(!w)return;const c=CO.find(c=>c[1].toLowerCase()===w||CODE[c[0]][0].toLowerCase()===w)||CO.find(c=>(c[1]+" "+CODE[c[0]][0]).toLowerCase().includes(w));if(c){e.target.value="";open_(c[0])}else{e.target.value="";e.target.placeholder="No match. Try CoreWeave or OPENAI"}});
 addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#cmd").focus()}});
 const route=()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.sec=h;render()};addEventListener("hashchange",route);route();
+
+let _nw=NARROW();addEventListener("resize",()=>{if(NARROW()!==_nw){_nw=NARROW();render()}});
 </script>
 </body>
 </html>
