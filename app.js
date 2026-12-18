@@ -73,7 +73,7 @@ function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""
 const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["compare","Compare"],["data","All data"]];
 function render(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-pressed="${st.sec===t[0]}">${t[1]}</button>`).join("");
  $("#view").innerHTML=st.sec==="compare"?compare():st.sec==="data"?dataView():section();if(st.sec==="data")fill()}
-function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080)$("#quote").scrollIntoView({behavior:"smooth"})}
+function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080||innerHeight<650)$("#quote").scrollIntoView({behavior:"smooth"})}
 $("#tape").innerHTML=Object.keys(Q).map(id=>`<button data-co="${id}"><b class="am">${CODE[id][0]}</b><span>${Q[id][0].toFixed(2)}</span>${pct(Q[id][1])}<span class="m">${Q[id][5].split(/,| close/)[0]}</span></button>`).join("");
 $("#names").innerHTML=CO.map(c=>`<option value="${c[1]}">${CODE[c[0]][0]}</option>`).join("");
 /* Additional research tools. Financial observations are inherited from the original snapshot; no source verification is implied. */
@@ -156,4 +156,18 @@ const chartHtml=chosen?'<div class="chart-shell"><div class="chart-head"><h3>'+e
 return '<section class="panel" id="quote">'+head+price+chartHtml+'<div class="quote-metrics">'+metrics.join('')+'</div><div class="quote-details">'+(rt?'<div><h3 class="quote-subhead">CREDIT PROFILE</h3>'+GRADE[rt.grade]+' · '+rt.rows.map(x=>x.agency+' '+x.rating).join(' · ')+'<div class="chart-note">'+esc(rt.note)+'</div></div>':'')+'<div><h3 class="quote-subhead">SOURCE OBSERVATIONS · '+p.length+'</h3>'+p.map(d=>'<div class="feed"><div>'+esc(d[2])+' <span class="m">· '+esc(d[3])+'</span></div><b class="mono">'+esc(d[4])+'</b><div class="m">'+esc(d[7])+' '+ext(S[d[8]][1],S[d[8]][0])+'</div><div>'+tag(d[6])+'</div></div>').join('')+'</div>'+(s.length?'<div><h3 class="quote-subhead">DATA CENTRE SITES · '+s.length+'</h3>'+s.map(x=>'<div class="feed"><div>'+esc(x.n)+' <span class="m">· '+esc(x.loc)+'</span><div class="m">'+esc(x.stt)+' '+ext(x.src[1],x.src[0])+'</div></div><div class="mono">'+esc(x.cap)+'<div>'+tag(STATUS[x.st])+'</div></div></div>').join('')+'</div>':'')+'</div></section>'};
 const terminalRender=render;render=function(){terminalRender();const names={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};$('#tabs').querySelectorAll('button').forEach(b=>b.textContent=names[b.dataset.tab]||b.textContent);const heading={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Company Comparison',data:'Data Explorer',valuation:'Valuation Lab',infrastructure:'Infrastructure',workspace:'My Workspace'};$('#headline h2').textContent=heading[st.sec]||'AI Labs'};
 
+/* Keep the screen and chart independently scrollable and retain scroll positions
+   when sorting, adding a watchlist item or selecting another chart measure. */
+const workspaceRender=render;
+let lastSection='',lastCompany='';
+render=function(){
+ const boardPos=$('.board-panel .scroll')?.scrollTop||0, quotePos=$('#quote')?.scrollTop||0;
+ const sec=st.sec, company=st.sel[sec]||'', sameSection=lastSection===sec,sameCompany=sameSection&&lastCompany===company;
+ document.documentElement.dataset.section=sec;
+ workspaceRender();
+ const boardScroll=$('.board-panel .scroll'),profile=$('#quote');
+ if(boardScroll){boardScroll.tabIndex=0;boardScroll.setAttribute('role','region');boardScroll.setAttribute('aria-label','Scrollable company screen');if(sameSection)boardScroll.scrollTop=boardPos}
+ if(profile){profile.tabIndex=0;profile.setAttribute('aria-label','Scrollable company research profile');if(sameCompany)profile.scrollTop=quotePos}
+ lastSection=sec;lastCompany=company;
+};
 const route=()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.sec=h;render()};addEventListener("hashchange",route);route();
