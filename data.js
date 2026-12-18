@@ -1,10 +1,23 @@
-
 /* ---- companies: id, name, type, what it is ---- */
 const CO=[
 ["openai","OpenAI","Lab","ChatGPT and API"],["anthropic","Anthropic","Lab","Claude models"],["xai","xAI","Lab","Grok, inside SpaceX"],["deepseek","DeepSeek","Lab","Chinese open-weight models"],["moonshot","Moonshot AI","Lab","Kimi models"],["mistral","Mistral AI","Lab","French model maker"],["cohere","Cohere","Lab","Enterprise models"],["zhipu","Zhipu (Z.ai)","Lab","Chinese lab, listed in Hong Kong"],["minimax","MiniMax","Lab","Chinese lab, listed in Hong Kong"],
 ["tml","Thinking Machines","Lab","Research lab"],["ssi","Safe Superintelligence","Lab","Research lab"],["reflection","Reflection AI","Lab","Open-weight models"],["ami","AMI Labs","Lab","World models"],["ineffable","Ineffable Intelligence","Lab","Research lab"],
-["coreweave","CoreWeave","Cloud","GPU cloud, CRWV"],["nebius","Nebius","Cloud","GPU cloud, NBIS"],["iren","IREN","Cloud","Bitcoin miner turned AI cloud"],["spacex","SpaceX","Cloud","Colossus compute rental"],["crusoe","Crusoe","Cloud","AI data centres and cloud"],["nscale","Nscale","Cloud","London neocloud"],["lambda","Lambda","Cloud","GPU cloud"],["fluidstack","Fluidstack","Cloud","AI compute builder"],["together","Together AI","Cloud","Open-model cloud"],["elice","Elice","Cloud","Korean AI cloud"],["aws","AWS","Benchmark","Hyperscaler, for scale only"]];
+["coreweave","CoreWeave","Cloud","GPU cloud, CRWV"],["nebius","Nebius","Cloud","GPU cloud, NBIS"],["iren","IREN","Cloud","Bitcoin miner turned AI cloud"],["spacex","SpaceX","Cloud","Colossus compute rental"],["crusoe","Crusoe","Cloud","AI data centres and cloud"],["nscale","Nscale","Cloud","London neocloud"],["lambda","Lambda","Cloud","GPU cloud"],["fluidstack","Fluidstack","Cloud","AI compute builder"],["together","Together AI","Cloud","Open-model cloud"],["elice","Elice","Cloud","Korean AI cloud"],["oracle","Oracle Cloud","Cloud","OCI, ORCL"],["google","Google Cloud","Cloud","Alphabet cloud unit, GOOGL"],["sharon","Sharon AI","Cloud","GPU cloud, SHAZ"],
+["aws","AWS","Benchmark","Hyperscaler, for scale only"],
+["micron","Micron","Memory","DRAM, HBM and NAND, MU"],["skhynix","SK hynix","Memory","HBM, DRAM and NAND (with Solidigm), SKHY"],["samsung","Samsung Electronics","Memory","DRAM, HBM and NAND, plus other chips"],["sandisk","SanDisk","Memory","NAND flash only, SNDK"],["kioxia","Kioxia","Memory","NAND flash, Tokyo 285A"],["ymtc","YMTC","Memory","China NAND flash, IPO filed"]];
 const S={
+orc:["Vested Finance","https://vestedfinance.com/blog/us-stocks/oracle-q2-fy2027-results-cloud-revenue-jumps-80-free-cash-flow-falls/"],
+goo:["GuruFocus","https://www.gurufocus.com/news/9149651/alphabet-inc-goog-q3-2026-earnings-call-highlights-cloud-revenue-doubles-gemini-hits-1-billion-users-and-capex-surges-toward-205-billion"],
+shz:["Sharon AI Q3 (KuCoin News)","https://www.kucoin.com/news/flash/sharon-ai-reports-q3-2026-financial-and-operational-results"],
+kx:["Kioxia Q2 FY26 (Investing.com)","https://www.investing.com/news/company-news/kioxia-q2-fy2026-slides-record-revenue-tops-full-fy2025-stock-falls-93CH-4989453"],
+kxp:["AI Stock Wire","https://aistockwire.com/blog/kioxia-285a-stock-falls-outlook-nand-prices-stall-november-2026"],
+sndr:["Storage Newsletter","https://www.storagenewsletter.com/2026/11/10/sandisk-fiscal-1q27-financial-results/"],
+ymtc:["KrASIA","https://kr-asia.com/ymtc-parent-seeks-usd-4-9-billion-shanghai-ipo-on-ai-memory-boom"],
+mu:["Micron Q1 FY27 (Quartz)","https://qz.com/micron-record-revenue-guidance-ai-memory-demand-121726"],
+mu8k:["Micron 8-K (SEC)","https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm"],
+skh:["SK hynix Q3 call (GuruFocus)","https://www.gurufocus.com/news/9150253/sk-hynix-inc-skhy-q3-2026-earnings-call-highlights-record-krw1046-trillion-revenue-and-80-operating-margin-as-hbm4-ramps"],
+sam:["Samsung Q3 facts (VLSI.kr)","https://www.vlsi.kr/en/samsung-q3-2026-earnings-11-facts-en/"],
+snd:["24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
 nbcall:["Nebius Q3 call transcript","https://www.fool.com/earnings/call-transcripts/2026/11/12/nebius-group-nbis-q3-2026-earnings-call-transcript/"],
 crwv:["DataCenterFeed","https://datacenterfeed.com/article/coreweave-q3-backlog-power-capex-debt-strategy-november-2026"],
 nbis:["Nebius 6-K (SEC)","https://www.sec.gov/Archives/edgar/data/0001513845/000110465926126008/tm2629571d1_ex99-1.htm"],
@@ -42,6 +55,58 @@ neo:["FutureSearch","https://futuresearch.ai/app/p/a/neolab-capital-raised-2028"
 /* ---- data points: company, category, metric, period, value, number ($B or GW), confidence, note, source ---- */
 const R="Reported",C="Company-stated",E="Estimate",P="Projection",H="Headline only";
 const D=[
+["nscale","Revenue","Annualised revenue (half-year x 2)","H1 2026","$281M",0.281,E,"Calculated; no ARR was reported","nscale"],
+["minimax","Revenue","Annualised revenue (half-year x 2)","H1 2026","$233M",0.233,E,"Calculated; no ARR was reported","kr"],
+["ymtc","Revenue","Annualised revenue (quarter x 4)","Q1 2026","about $28.8B",28.8,E,"Calculated from the source's $7.2B conversion","ymtc"],
+["lambda","Revenue","Annual revenue (expected, no ARR reported)","FY2026","over $1.5B",1.5,P,"Full-year figure used as the run-rate","lambda"],
+["fluidstack","Revenue","Annual revenue (projected, no ARR reported)","2026","$660M",0.66,P,"Full-year figure used as the run-rate","fluid"],
+["oracle","Revenue","OCI (cloud infrastructure) revenue","Q2 FY27 (to 30 Nov 2026)","$10.0B",10,R,"Up 146% year on year","orc"],
+["oracle","Revenue","Annualised OCI (quarter x 4)","Q2 FY27","$40B",40,E,"Calculated","orc"],
+["oracle","Revenue","Total revenue","Q2 FY27","$22.1B",22.1,R,"Up 38%. Cloud $14.3B, up 80%","orc"],
+["oracle","Profit","Net income","Q2 FY27","$4.96B",4.96,R,"Down 19%","orc"],
+["oracle","Demand","Remaining performance obligations","30 Nov 2026","$638B",638,R,"$42B of new cloud contracts in the quarter","orc"],
+["oracle","Capex","Capex","Q2 FY27","$30.8B",30.8,R,"FY27 guidance $90B to $95B","orc"],
+["oracle","Profit","Free cash flow","Q2 FY27","-$24.4B",-24.4,R,"","orc"],
+["google","Revenue","Google Cloud revenue","Q3 2026","$30.7B",30.7,R,"Up 103% year on year","goo"],
+["google","Revenue","Annualised (quarter x 4)","Q3 2026","$122.8B",122.8,E,"Calculated","goo"],
+["google","Profit","Cloud operating income","Q3 2026","$11.1B",11.1,R,"36.2% margin","goo"],
+["google","Demand","Cloud backlog","Q3 2026","$561B",561,R,"Just over 55% to be recognised within 24 months","goo"],
+["google","Capex","Alphabet capex guidance","FY2026","$195B to $205B",200,P,"Company-wide; Q3 capex was $51.4B","goo"],
+["sharon","Revenue","Quarterly revenue","Q3 2026","$9.9M",.0099,R,"Up 414% on the quarter","shz"],
+["sharon","Revenue","ARR","Sep 2026","about $500M",.5,C,"Guided to about $400M to $450M by Jan 2027 as deployments ramp","shz"],
+["sharon","Profit","Net loss","Q3 2026","-$43.8M",-0.0438,R,"Adjusted EBITDA loss $25.8M","shz"],
+["sharon","Demand","Take-or-pay contract with an AI lab","Q3 2026","$1.32B",1.32,C,"Five years","shz"],
+["sharon","Demand","Total contract value","Dec 2026","about $9.6B",9.6,C,"Over about 5.5 years, company figure","shz"],
+["sharon","Power","Contracted capacity","Nov 2026","129 MW",.129,C,"About 30 MW billing from Jan 2027; 212 MW planned for 2027","shz"],
+["kioxia","Revenue","Quarterly revenue","Jul to Sep 2026","JPY 2,480B",null,R,"Up 453% year on year, 40% on the quarter","kx"],
+["kioxia","Profit","Operating profit, non-GAAP","Jul to Sep 2026","JPY 1,988B",null,R,"80% margin","kx"],
+["kioxia","Profit","Net profit, non-GAAP","Jul to Sep 2026","JPY 1,349B",null,R,"","kx"],
+["kioxia","Revenue","Revenue guidance","Oct to Dec 2026","JPY 2,500B",null,P,"About 1% growth. Operating profit guided to JPY 2,000B, below analyst hopes","kx"],
+["kioxia","Valuation","Share price","2 Nov 2026","JPY 11,685",null,R,"Fell 13% after the results","kxp"],
+["ymtc","Revenue","Quarterly revenue","Q1 2026","RMB 48.2B",7.2,R,"First time disclosed. Source gives about $7.2B","ymtc"],
+["ymtc","Profit","Net profit","Q1 2026","RMB 36.7B",5.4,R,"More than all of 2025. Source gives about $5.4B","ymtc"],
+["ymtc","Funding","Planned IPO size","Aug 2026","at least RMB 33B",4.9,P,"Shanghai STAR Market. Not yet listed; no valuation given","ymtc"],
+["ymtc","Demand","NAND market share","Apr to Jun 2026","about 14%",null,E,"Counterpoint, via KrASIA. Samsung about 25%, SK hynix with Solidigm 22%","ymtc"],
+["sandisk","Revenue","Quarterly revenue","Fiscal Q1 2027","$11.0B",11,R,"Up 23% on the quarter, 378% on the year","sndr"],
+["sandisk","Revenue","Annualised (quarter x 4)","Fiscal Q1 2027","$44B",44,E,"Calculated","sndr"],
+["sandisk","Profit","GAAP net income","Fiscal Q1 2027","$8.1B",8.1,R,"","sndr"],
+["sandisk","Revenue","Revenue guidance","Fiscal Q2 2027","$12.2B to $12.6B",12.4,P,"Midpoint charted","sndr"],
+["micron","Revenue","Quarterly revenue","Q1 FY27 (to 3 Dec 2026)","$63.61B",63.61,R,"Record. About 4.7x a year earlier ($13.64B)","mu"],
+["micron","Revenue","Annualised (quarter x 4)","Q1 FY27","$254B",254.4,E,"Calculated","mu"],
+["micron","Profit","GAAP net income","Q1 FY27","$47.21B",47.21,R,"$41.19 per diluted share","mu"],
+["micron","Revenue","Revenue guidance","Q2 FY27","$68B ± $1.5B",68,P,"Gross margin guided to about 87%","mu"],
+["micron","Demand","HBM supply for 2027","Dec 2026","Mostly contracted",null,C,"No HBM revenue figure given","mu"],
+["skhynix","Revenue","Quarterly revenue","Q3 2026","KRW 104.6T",null,R,"Up 328% year on year. First quarter above KRW 100T","skh"],
+["skhynix","Profit","Operating profit","Q3 2026","KRW 83.3T",null,R,"80% operating margin","skh"],
+["skhynix","Profit","Net income","Q3 2026","KRW 39.8T",null,R,"After KRW 32.6T net non-operating expenses","skh"],
+["skhynix","Demand","Long-term agreements","2027 to 2028","Over 50% of capacity",null,C,"","skh"],
+["skhynix","Power","HBM4 status","Q3 2026","In mass production",null,C,"Expected to pass HBM3E in shipments in Q4","skh"],
+["samsung","Revenue","Consolidated revenue","Q3 2026","KRW 195.25T",null,R,"","sam"],
+["samsung","Profit","Operating profit","Q3 2026","KRW 107.44T",null,R,"First quarter above KRW 100T","sam"],
+["samsung","Revenue","Memory revenue","Q3 2026","KRW 140.7T",null,R,"Memory operating profit not disclosed","sam"],
+["samsung","Profit","Net profit","Q3 2026","KRW 75.14T",null,R,"","sam"],
+["samsung","Demand","HBM supply for 2027","Q3 2026","Sold out",null,C,"HBM4 was 60% of HBM revenue in Q3","sam"],
+["sandisk","Valuation","Market cap","4 Dec 2026","$116.6B",116.6,R,"8-for-1 split took effect 19 Nov","snd"],
 ["anthropic","Revenue","Run-rate revenue","31 Oct 2026","about $81B",81,R,"From a third-party analysis of SEC filings","antipo"],
 ["anthropic","Revenue","Quarterly revenue","Q3 2026","$16.96B",16.96,R,"Up 47% on Q2","antq"],
 ["anthropic","Profit","GAAP operating loss","Q3 2026","-$567M",-0.567,R,"","antq"],
@@ -67,7 +132,7 @@ const D=[
 ["lambda","Revenue","Expected revenue","FY2026","over $1.5B",1.5,P,"","lambda"],
 ["zhipu","Revenue","Annualised revenue","Jul 2026","$1B",1,R,"Sources told 36Kr; not company-published","zarr"],
 ["coreweave","Revenue","Quarterly revenue","Q3 2026","$3.66B",3.661,R,"Up 168% year on year","crwv"],
-["coreweave","Revenue","Annualised (quarter x 4)","Q3 2026","$14.6B",14.6,E,"Calculated","crwv"],
+["coreweave","Revenue","Annualised (quarter x 4)","Q3 2026","$14.6B",14.6,E,"My calculation","crwv"],
 ["coreweave","Profit","Net loss","Q3 2026","-$709M",-0.709,R,"","crwv"],
 ["coreweave","Profit","Adjusted operating income","Q3 2026","$379M",0.379,R,"10% margin","crwv"],
 ["coreweave","Profit","Adjusted EBITDA","Q3 2026","$2.26B",2.256,R,"","crwv"],
@@ -78,14 +143,14 @@ const D=[
 ["coreweave","Revenue","Revenue guidance","FY2026","$13.0B to $13.3B",13.15,P,"","crwv"],
 ["coreweave","Funding","Weighted average cost of debt","Q3 2026","7.9%",null,R,"Down 250 bps year on year","crwv"],
 ["nebius","Revenue","Quarterly revenue","Q3 2026","$980.8M",0.981,R,"Up 571% year on year","nbis"],
-["nebius","Revenue","Annualised (quarter x 4)","Q3 2026","$3.9B",3.9,E,"Calculated. Reported ARR for Q3 not collected","nbis"],
+["nebius","Revenue","Annualised (quarter x 4)","Q3 2026","$3.9B",3.9,E,"My calculation. Reported ARR for Q3 not collected","nbis"],
 ["nebius","Profit","Adjusted EBITDA","Q3 2026","$465.8M",0.466,R,"","nbis"],
 ["nebius","Profit","Net loss, continuing operations","Q3 2026","-$37.5M",-0.0375,R,"","nbis"],
 ["nebius","Capex","Capex","Q3 2026","$7.3B",7.3,R,"","nbis"],
 ["nebius","Funding","Cash and equivalents","30 Sep 2026","$7.43B",7.43,R,"","nbis"],
 ["nebius","Funding","Total debt","30 Sep 2026","$14.19B",14.19,R,"","nbis"],
 ["iren","Revenue","AI Cloud revenue","Q3 2026","$200M",0.2,R,"Fiscal Q1 FY27. Total revenue $228M","iren"],
-["iren","Revenue","Annualised AI Cloud (x 4)","Q3 2026","$0.8B",0.8,E,"Calculated","iren"],
+["iren","Revenue","Annualised AI Cloud (x 4)","Q3 2026","$0.8B",0.8,E,"My calculation","iren"],
 ["iren","Profit","Net loss","Q3 2026","-$263M",-0.263,R,"","iren"],
 ["iren","Profit","Adjusted EBITDA","Q3 2026","$66M",0.066,R,"","iren"],
 ["iren","Demand","Revenue backlog","Q3 2026","$20.3B",20.3,R,"About two-thirds investment grade","iren"],
@@ -143,6 +208,7 @@ const D=[
 ["ami","Funding","Capital raised","2026","about $1.03B",1.03,E,"","neo"],
 ["ineffable","Funding","Seed raised","Apr 2026","about $1.1B",1.1,E,"","neo"],
 ["ineffable","Valuation","Post-money valuation","Apr 2026","$5.1B",5.1,E,"","neo"]];
+
 const STATUS = { ok: "Operating", build: "Building or ramping", plan: "Planned" };
 const SITES = {
   crwv: [
@@ -254,18 +320,25 @@ const RATINGS = {
       { agency: "Moody's", rating: "Baa1", outlook: "Stable", scope: "Issuer rating, first assigned June 2026.", src: ["Rallies.ai", "https://rallies.ai/news/spacex-secures-baa1-bbb-and-bbb-ratings-unlocks-cheaper-debt-after-857b-ipo"] },
       { agency: "Fitch", rating: "BBB+", outlook: "Stable", scope: "Issuer rating, first assigned June 2026.", src: ["Rallies.ai", "https://rallies.ai/news/spacex-secures-baa1-bbb-and-bbb-ratings-unlocks-cheaper-debt-after-857b-ipo"] }
     ] },
-  nbis: { grade: "none", note: "No issuer rating from S&P, Moody's or Fitch was found. Nebius funds growth with convertible notes (about $4.3B gross proceeds in one closed offering) and an asset-backed debt facility ($775M at SOFR + 250 bps, July 2026).", rows: [] },
-  iren: { grade: "none", note: "No issuer rating from S&P, Moody's or Fitch turned up. A $3.65B GPU financing for the Microsoft contract closed in June 2026 and is described as investment grade, but this did not confirm the agency or level. IREN also closed a $3.0B convertible notes offering.", rows: [] },
+  nbis: { grade: "none", note: "No issuer rating from S&P, Moody's or Fitch turned up in my searches. Nebius funds growth with convertible notes (about $4.3B gross proceeds in one closed offering) and an asset-backed debt facility ($775M at SOFR + 250 bps, July 2026).", rows: [] },
+  iren: { grade: "none", note: "No issuer rating from S&P, Moody's or Fitch turned up. A $3.65B GPU financing for the Microsoft contract closed in June 2026 and is described as investment grade, but I did not confirm the agency or level. IREN also closed a $3.0B convertible notes offering.", rows: [] },
   aws: { grade: "ig", note: "These are Amazon.com's ratings, since AWS is a segment with no rating of its own. Only Moody's was confirmed. S&P and Fitch were not checked.",
     rows: [
       { agency: "Moody's", rating: "A1", outlook: "Positive", scope: "Senior unsecured notes A1 and commercial paper Prime-1, affirmed. The outlook was revised from stable to positive on March 18. The source gives no year.", src: ["Tiger Brokers", "https://www.itiger.com/news/2520106607"] }
     ] },
-  elice: { grade: "none", note: "Elice is listing on KOSDAQ. No credit rating from Korean or international agencies was found.", rows: [] }
+  elice: { grade: "none", note: "Elice is listing on KOSDAQ. No credit rating from Korean or international agencies turned up in my searches.", rows: [] }
 };
+
 /* code, listing */
-const CODE={openai:["OPENAI","Private"],anthropic:["ANT","Nasdaq"],xai:["XAI","In SpaceX"],deepseek:["DEEPSEEK","Private"],moonshot:["MOONSHOT","Private"],mistral:["MISTRAL","Private"],cohere:["COHERE","Private"],zhipu:["ZHIPU","Hong Kong"],minimax:["MINIMAX","Hong Kong"],tml:["TML","Private"],ssi:["SSI","Private"],reflection:["REFLECT","Private"],ami:["AMI","Private"],ineffable:["INEFF","Private"],coreweave:["CRWV","Nasdaq"],nebius:["NBIS","Nasdaq"],iren:["IREN","Nasdaq"],spacex:["SPCX","Nasdaq"],crusoe:["CRUSOE","Private"],nscale:["NSCALE","IPO filed"],lambda:["LAMBDA","Private"],fluidstack:["FLUID","Private"],together:["TOGETHER","Private"],elice:["ELICE","KOSDAQ"],aws:["AMZN","Nasdaq"]};
+const CODE={oracle:["ORCL","NYSE"],google:["GOOGL","Nasdaq"],sharon:["SHAZ","Nasdaq"],kioxia:["285A","Tokyo"],ymtc:["YMTC","IPO filed"],micron:["MU","Nasdaq"],skhynix:["SKHY","Nasdaq"],samsung:["005930","Korea"],sandisk:["SNDK","Nasdaq"],openai:["OPENAI","Private"],anthropic:["ANT","Nasdaq"],xai:["XAI","In SpaceX"],deepseek:["DEEPSEEK","Private"],moonshot:["MOONSHOT","Private"],mistral:["MISTRAL","Private"],cohere:["COHERE","Private"],zhipu:["ZHIPU","Hong Kong"],minimax:["MINIMAX","Hong Kong"],tml:["TML","Private"],ssi:["SSI","Private"],reflection:["REFLECT","Private"],ami:["AMI","Private"],ineffable:["INEFF","Private"],coreweave:["CRWV","Nasdaq"],nebius:["NBIS","Nasdaq"],iren:["IREN","Nasdaq"],spacex:["SPCX","Nasdaq"],crusoe:["CRUSOE","Private"],nscale:["NSCALE","IPO filed"],lambda:["LAMBDA","Private"],fluidstack:["FLUID","Private"],together:["TOGETHER","Private"],elice:["ELICE","KOSDAQ"],aws:["AMZN","Nasdaq"]};
 /* price snapshots: price, change %, market cap, 52w low, 52w high, when, source name, url */
 const Q={
+oracle:[97.18,.43,"$303.0B",92.27,250.25,"11 Dec close","StockAnalysis","https://stockanalysis.com/stocks/orcl/"],
+google:[268.85,-1.15,"$3.31T (all of Alphabet)",262.07,408.61,"11 Dec close","StockAnalysis","https://stockanalysis.com/stocks/googl/"],
+sharon:[17.28,3.41,"$0.66B (27 Nov)",1.9,139,"27 Nov","StockAnalysis","https://stockanalysis.com/stocks/shaz/"],
+micron:[739.65,-2.26,"$839.5B",221.69,1255,"14 Dec close","StockAnalysis","https://stockanalysis.com/stocks/mu/"],
+skhynix:[138.5,5,"$591.5B (27 Nov)",101.91,199.87,"3 Dec, afternoon","24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
+sandisk:[99.62,11,"$116.6B (4 Dec)",23.71,294.3,"3 Dec, afternoon","24/7 Wall St.","https://247wallst.com/investing/2026/12/03/jim-cramer-picks-micron-over-sk-hynix-as-both-rise-5-sandisk-surges-11/"],
 coreweave:[41.24,4.3,"$19.2B",37.40,138.25,"15 Dec, intraday","MarketBeat","https://www.marketbeat.com/instant-alerts/price-coreweave-nasdaq-crwv-stock-jumps-43-heres-what-happened-2026-12-15/"],
 nebius:[87.99,4.3,"$24.7B (11 Dec)",73.52,299.86,"15 Dec, early trade","24/7 Wall St.","https://247wallst.com/investing/2026/12/15/nebius-is-down-24-in-a-month-even-after-todays-4-bounce-what-will-it-take-to-get-nbis-stock-back-to-115/"],
 iren:[12.18,5.5,"$5.09B",11.34,70.71,"15 Dec, intraday","MarketBeat","https://www.marketbeat.com/instant-alerts/price-iren-nasdaq-iren-stock-jumps-55-heres-what-happened-2026-12-15/"],
@@ -273,7 +346,7 @@ anthropic:[121.64,4.68,"$1.66T",73.85,128.27,"11 Dec close","StockAnalysis","htt
 spacex:[132.01,-4.85,"$1.79T",104.83,225.64,"4 Dec close","StockAnalysis","https://stockanalysis.com/stocks/spcx/"]};
 const mi=(y,m)=>y*12+m-1;
 /* run-rate history, $B */
-const ARR={openai:[[2024,12,6],[2025,12,20],[2026,2,25],[2026,7,40],[2026,9,50],[2026,11,50]],
+const ARR={sharon:[[2026,9,.5]],openai:[[2024,12,6],[2025,12,20],[2026,2,25],[2026,7,40],[2026,9,50],[2026,11,50]],
 anthropic:[[2025,1,1],[2025,8,5],[2025,12,9],[2026,2,14],[2026,4,30],[2026,5,47],[2026,7,65],[2026,10,81]],
 xai:[[2025,12,.35],[2026,6,.5]],deepseek:[[2025,12,.012],[2026,7,.45],[2026,9,1]],moonshot:[[2026,4,.2],[2026,6,.3],[2026,8,1],[2026,10,1]],
 mistral:[[2025,1,.02],[2025,12,.312],[2026,7,.4]],cohere:[[2026,2,.24]],zhipu:[[2026,7,1]],tml:[[2026,9,.1]]};
@@ -292,4 +365,9 @@ nscale:[["H1 25","H1 26"],[.0104,.1406],"Half-years."],
 fluidstack:[["2024","2025","2026"],[.0662,.2,.66],"2024 audited, 2025 expected, 2026 projected."],
 lambda:[["FY 26"],[1.5],"Expected, not yet reported."]};
 /* reported ARR for clouds that publish one */
+
 const CARR={nebius:[["Q4 25","Q1 26","Q2 26"],[1.2,1.9,3],"Company-reported ARR."],iren:[["Jun 26","Aug 26"],[.5,1],"Company-reported ARR."]};
+CARR.micron=[["Q1 FY26","Q1 FY27"],[54.6,254.4],"Calculated: quarterly revenue x 4."];REV.micron=[["Q1 FY26","Q1 FY27"],[13.64,63.61],"Fiscal quarters a year apart."];
+REV.sandisk=[["FQ1 27"],[11.0],"Fiscal quarter. A prior-year figure was not collected."];CARR.sandisk=[["FQ1 27"],[44],"Calculated: quarterly revenue x 4."];REV.ymtc=[["Q1 26"],[7.2],"One quarter, converted by the source."];
+CARR.oracle=[["Q2 FY27"],[40],"Calculated: OCI revenue x 4."];REV.oracle=[["Q2 FY26","Q2 FY27"],[4.07,10.0],"Q2 FY26 is derived from the reported 146% growth."];CARR.google=[["Q3 26"],[122.8],"Calculated: quarterly revenue x 4."];REV.google=[["Q3 25","Q3 26"],[15.12,30.7],"Q3 25 is derived from the reported 103% growth."];REV.sharon=[["Q2 26","Q3 26"],[.00192,.0099],"Q2 26 is derived from the reported 414% growth."];
+CARR.nscale=[["H1 26"],[.281],"No reported ARR. Calculated as half-year revenue x 2."];CARR.minimax=[["H1 26"],[.233],"No reported ARR. Calculated as half-year revenue x 2."];CARR.ymtc=[["Q1 26"],[28.8],"No reported ARR. Quarterly revenue x 4, using the source's USD conversion."];CARR.lambda=[["FY26"],[1.5],"No reported ARR. Expected full-year revenue used as the run-rate."];CARR.fluidstack=[["2026"],[.66],"No reported ARR. Projected full-year revenue used as the run-rate."];

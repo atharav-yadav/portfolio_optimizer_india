@@ -2,17 +2,18 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&"
 const byId=Object.fromEntries(CO.map(c=>[c[0],c]));
 const SITEID={crwv:"coreweave",nbis:"nebius",spacex:"spacex",iren:"iren",aws:"aws",elice:"elice"};
 const sites=Object.entries(SITES).flatMap(([k,a])=>a.map(s=>({...s,co:SITEID[k]})));
-const inSec=(c,s)=>s==="lab"?c[2]==="Lab":c[2]!=="Lab";
+const SECT={lab:["Lab"],cloud:["Cloud","Benchmark"],memory:["Memory"]},SNAME={lab:"Neo Lab",cloud:"Neo Cloud",memory:"Memory"};
+const inSec=(c,s)=>SECT[s].includes(c[2]);
 const pts=id=>D.filter(d=>d[0]===id);
 const find=(id,re)=>pts(id).find(d=>re.test(d[2]));
 const tag=b=>`<span class="tag ${b===E||b===P?"w":""}">${b}</span>`;
 const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const pct=v=>v==null?"":`<span class="${v>=0?"up":"down"}">${v>=0?"▲":"▼"} ${Math.abs(v).toFixed(1)}%</span>`;
 const money=v=>v==null?"–":v>=1000?"$"+(v/1000).toFixed(2)+"T":v>=1?"$"+(+v.toFixed(v>=100?0:1))+"B":"$"+Math.round(v*1000)+"M";
-const st={sec:"lab",sel:{lab:"anthropic",cloud:"coreweave"},ch:"",sort:{k:"run",d:-1},q:"",fsec:"",cat:"",metric:0};
+const st={per:{arr:"q",rev:"q",power:"q"},sec:"lab",sel:{lab:"anthropic",cloud:"coreweave",memory:"micron"},ch:"",sort:{k:"run",d:-1},q:"",fsec:"",cat:"",metric:0};
 /* board values */
 /* revenue shown when there is no true run-rate: value, what it is */
-const ALT={nscale:[.141,"H1 26 half-year"],minimax:[.117,"H1 26 half-year"],lambda:[1.5,"FY26 expected"],fluidstack:[.66,"2026 projection"],together:[1.15,"Bookings"]};
+const ALT={oracle:[40,"OCI Q2 FY27 x4"],google:[122.8,"Cloud Q3 x4"],sandisk:[44,"FQ1 27 x4"],ymtc:[28.8,"Q1 26 x4"],micron:[254.4,"Q1 FY27 x4"],nscale:[.281,"H1 26 x2"],minimax:[.233,"H1 26 x2"],lambda:[1.5,"FY26 expected"],fluidstack:[.66,"2026 projection"],together:[1.15,"Bookings"]};
 const RUN=id=>{if(ARR[id]){const a=ARR[id].at(-1);return[a[2],`Run-rate, ${MON[a[1]-1]} ${String(a[0]).slice(2)}`,true]}if(QREV[id])return[+(QREV[id][1].at(-1)*4).toFixed(2),"Q3 x4",true];return ALT[id]?[...ALT[id],false]:[null,"",false]};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const VAL=id=>{if(Q[id])return[null,Q[id][2],"Market cap"];const d=pts(id).find(x=>x[1]==="Valuation");return d?[d[5],d[4],/target|sought|consider|talks|pre-money|weighed/i.test(d[2]+d[7])?"Proposed or pre-money":"Valuation"]:[null,"–",""]};
@@ -25,7 +26,7 @@ function board(){const list=CO.filter(c=>inSec(c,st.sec));const k=st.sort.k;
  const key={name:c=>c[1],px:c=>Q[c[0]]?.[0],chg:c=>Q[c[0]]?.[1],run:c=>RUN(c[0])[0],val:c=>capNum(c[0])}[k];
  list.sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(typeof x==="string"?x.localeCompare(y):x-y)*st.sort.d});
  const th=(k,l,n)=>`<th class="${n?"n":""}"><button data-sort="${k}">${l}${st.sort.k===k?(st.sort.d>0?" ↑":" ↓"):""}</button></th>`;
- return`<section class="panel"><div class="ph"><h2>${st.sec==="lab"?"Neo Lab":"Neo Cloud"} board</h2><span class="m">${list.length} companies</span></div><div class="scroll"><table style="min-width:520px"><thead><tr>${th("name","Company")}${th("px","Last",1)}${th("run","Revenue",1)}${th("val","Value",1)}<th>Trend</th></tr></thead><tbody>${list.map(c=>{const id=c[0],q=Q[id],r=RUN(id),v=VAL(id);return`<tr data-co="${id}" aria-selected="${st.sel[st.sec]===id}"><td><button class="tk">${CODE[id][0]}</button><span class="sub">${c[1]}${c[2]==="Benchmark"?" (benchmark)":""}</span></td><td class="n">${q?`$${q[0].toFixed(2)}<span class="sub">${pct(q[1])}</span>`:`<span class="m">${CODE[id][1]}</span>`}</td><td class="n">${money(r[0])}<span class="sub">${r[1]}</span></td><td class="n">${v[1].replace(/ \(.*\)/,"").replace(/^(about|over|up to) /,"~")}<span class="sub">${v[2]}</span></td><td>${spark(series(id))}</td></tr>`}).join("")}</tbody></table></div></section>`}
+ return`<section class="panel"><div class="ph"><h2>${SNAME[st.sec]} board</h2><span class="m">${list.length} companies</span></div><div class="scroll"><table style="min-width:520px"><thead><tr>${th("name","Company")}${th("px","Last",1)}${th("run","Revenue",1)}${th("val","Value",1)}<th>Trend</th></tr></thead><tbody>${list.map(c=>{const id=c[0],q=Q[id],r=RUN(id),v=VAL(id);return`<tr data-co="${id}" aria-selected="${st.sel[st.sec]===id}"><td><button class="tk">${CODE[id][0]}</button><span class="sub">${c[1]}${c[2]==="Benchmark"?" (benchmark)":""}</span></td><td class="n">${q?`$${q[0].toFixed(2)}<span class="sub">${pct(q[1])}</span>`:`<span class="m">${CODE[id][1]}</span>`}</td><td class="n">${money(r[0])}<span class="sub">${r[1]}</span></td><td class="n">${v[1].replace(/ \(.*\)/,"").replace(/^(about|over|up to) /,"~")}<span class="sub">${v[2]}</span></td><td>${spark(series(id))}</td></tr>`}).join("")}</tbody></table></div></section>`}
 function chart(labels,vals,type,fmt){const W=560,H=210,L=52,B=24,T=16;const v=vals.filter(x=>x!=null);if(!v.length)return"";const mx=Math.max(...v)*1.12;
  const y=x=>T+(H-T-B)*(1-x/mx),n=labels.length,step=(W-L-8)/n,x=i=>L+step*(i+.5);
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${labels.map((l,i)=>vals[i]==null?"":l+" "+fmt(vals[i])).join(", ")}">`;
@@ -53,12 +54,12 @@ function quote(){const id=st.sel[st.sec],c=byId[id],q=Q[id],r=RUN(id),v=VAL(id),
  ${rt?`<div><b class="am">Credit: ${GRADE[rt.grade]}</b> ${rt.rows.map(x=>`${x.agency} ${x.rating}`).join(" · ")}<div class="m">${rt.note}</div></div>`:""}
  <div><b class="am">All data points (${p.length})</b>${p.map(d=>`<div class="feed"><div>${d[2]} <span class="m">· ${d[3]}</span></div><b class="mono">${d[4]}</b><div class="m">${d[7]} ${ext(S[d[8]][1],S[d[8]][0])}</div><div>${tag(d[6])}</div></div>`).join("")}</div>
  ${s.length?`<div><b class="am">Data centre sites (${s.length})</b><div class="m">As checked on 22 October 2026.</div>${s.map(x=>`<div class="feed"><div>${x.n} <span class="m">· ${x.loc}</span><div class="m">${x.stt} ${ext(x.src[1],x.src[0])}</div></div><div class="mono">${x.cap}<div><span class="tag">${STATUS[x.st]}</span></div></div></div>`).join("")}</div>`:""}</div></section>`}
-function section(){const list=CO.filter(c=>c[2]===(st.sec==="lab"?"Lab":"Cloud"));
- const top=list.map(c=>[c,...RUN(c[0])]).filter(x=>x[3]).sort((a,b)=>b[1]-a[1])[0];
+function section(){const list=CO.filter(c=>inSec(c,st.sec));
+ const top=list.map(c=>[c,...RUN(c[0])]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
  const listed=list.filter(c=>Q[c[0]]);
  const cell=(l,v,n)=>`<div class="stat"><span>${l}</span><b>${v}</b><span>${n}</span></div>`;
- const extra=st.sec==="lab"?cell("Public with a price",listed.map(c=>CODE[c[0]][0]).join(" "),"Others private or not priced"):cell("Power reported, CoreWeave","1.7 GW","Active, 30 Sep 2026");
- return`<div class="tiles">${cell("Companies tracked",list.length,st.sec==="lab"?"AI model labs":"GPU clouds, plus AWS as benchmark")}${cell("Largest run-rate",money(top[1]),top[0][1])}${extra}${cell("Data points",D.filter(d=>list.some(c=>c[0]===d[0])).length,"Each with a source")}</div><div class="cols">${board()}${quote()}</div>`}
+ const extra=st.sec!=="cloud"?cell("Public with a price",listed.map(c=>CODE[c[0]][0]).join(" "),"Others private or not priced"):cell("Power reported, CoreWeave","1.7 GW","Active, 30 Sep 2026");
+ return`<div class="tiles">${cell("Companies tracked",list.length,{lab:"AI model labs",cloud:"GPU clouds, plus AWS as benchmark",memory:"HBM, DRAM and NAND makers"}[st.sec])}${cell("Largest revenue figure",money(top[1]),top[0][1])}${extra}${cell("Data points",D.filter(d=>list.some(c=>c[0]===d[0])).length,"Each with a source")}</div><div class="cols">${board()}${quote()}</div>`}
 const MET=[["Run-rate revenue, Neo Lab",()=>CO.filter(c=>c[2]==="Lab").map(c=>[c,RUN(c[0])[2]?RUN(c[0])[0]:null,RUN(c[0])[1]]),money],
 ["Run-rate revenue, Neo Cloud (mostly Q3 x4)",()=>CO.filter(c=>c[2]==="Cloud").map(c=>[c,RUN(c[0])[2]?RUN(c[0])[0]:null,RUN(c[0])[1]]),money],
 ["Market cap or valuation (includes proposed)",()=>CO.map(c=>[c,capNum(c[0]),VAL(c[0])[2]]),money],
@@ -70,17 +71,17 @@ function fill(){const r=rows();$("#n").textContent=r.length+" of "+D.length;$("#
 function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""}>${l}</option>`;
  return`<section class="panel"><div class="ph"><h2>All data <span id="n" class="m"></span></h2><button id="copy">Copy as CSV</button></div><div class="pb"><div class="seg"><input id="q" type="search" placeholder="Search: power, valuation, net loss" aria-label="Search data" value="${esc(st.q)}"><select id="fsec" aria-label="Section">${o("","Both sections",st.fsec)}${o("lab","Neo Lab",st.fsec)}${o("cloud","Neo Cloud",st.fsec)}</select><select id="cat" aria-label="Category">${o("","All categories",st.cat)}${[...new Set(D.map(d=>d[1]))].sort().map(c=>o(c,c,st.cat)).join("")}</select></div><div class="scroll" id="tbl"></div></div></section>
  <section class="panel"><div class="ph"><h2>Known gaps</h2></div><div class="pb"><ul><li>Share prices are one-off snapshots on different dates. No price history, and none for AMZN, Zhipu, MiniMax or Elice.</li><li>Anthropic filing figures come from third-party summaries. Check them on SEC EDGAR.</li><li>Older history carried from two earlier trackers was not re-checked.</li><li>Not covered: more labs and clouds, GPU hourly prices, headcount and most chip counts.</li></ul></div></section>`}
-const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["compare","Compare"],["data","All data"]];
+const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["memory","Memory"],["compare","Compare"],["data","All data"]];
 function render(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-pressed="${st.sec===t[0]}">${t[1]}</button>`).join("");
  $("#view").innerHTML=st.sec==="compare"?compare():st.sec==="data"?dataView():section();if(st.sec==="data")fill()}
-function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080)$("#quote").scrollIntoView({behavior:"smooth"})}
+function open_(id){st.sec=byId[id][2]==="Lab"?"lab":byId[id][2]==="Memory"?"memory":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080)$("#quote").scrollIntoView({behavior:"smooth"})}
 $("#tape").innerHTML=Object.keys(Q).map(id=>`<button data-co="${id}"><b class="am">${CODE[id][0]}</b><span>${Q[id][0].toFixed(2)}</span>${pct(Q[id][1])}<span class="m">${Q[id][5].split(/,| close/)[0]}</span></button>`).join("");
 $("#names").innerHTML=CO.map(c=>`<option value="${c[1]}">${CODE[c[0]][0]}</option>`).join("");
 /* Additional research tools. Financial observations are inherited from the original snapshot; no source verification is implied. */
 const saved = (key,fallback)=>{try{return JSON.parse(localStorage.getItem('neo-v2:'+key))??fallback}catch{return fallback}};
 const persist=(key,value)=>{try{localStorage.setItem('neo-v2:'+key,JSON.stringify(value));return true}catch{return false}};
 let watch=saved('watch',[]).filter(id=>byId[id]),notes=saved('notes',{}),infraFilter='',infraStatus='';
-const titles={lab:['Neo Labs','Research AI model developers, revenue, funding and valuations.'],cloud:['Neo Cloud','Track GPU cloud businesses, capital intensity and capacity.'],compare:['Company Comparison','Compare comparable measures with transparent definitions.'],data:['Research Data','Search, inspect and export the underlying observations.'],valuation:['Valuation Lab','Model hypothetical enterprise values using free cash flow assumptions.'],infrastructure:['Infrastructure','Explore the data-centre footprint by operator and development status.'],workspace:['My Workspace','Save companies and keep research notes in this browser.']};
+const titles={lab:['Neo Labs','Research AI model developers, revenue, funding and valuations.'],cloud:['Neo Cloud','Track GPU cloud businesses, capital intensity and capacity.'],memory:['Memory','HBM, DRAM and NAND makers: revenue, capacity and valuations.'],compare:['Company Comparison','Compare comparable measures with transparent definitions.'],data:['Research Data','Search, inspect and export the underlying observations.'],valuation:['Valuation Lab','Model hypothetical enterprise values using free cash flow assumptions.'],infrastructure:['Infrastructure','Explore the data-centre footprint by operator and development status.'],workspace:['My Workspace','Save companies and keep research notes in this browser.']};
 TABS.push(['valuation','Valuation Lab'],['infrastructure','Infrastructure'],['workspace','My Workspace']);
 const _quote=quote;
 quote=function(){const id=st.sel[st.sec];return _quote().replace('<span class="m">'+byId[id][3]+'</span>','<span class="m">'+byId[id][3]+'</span><button class="star" data-watch="'+id+'" aria-label="Toggle watchlist">'+(watch.includes(id)?'★ Saved':'☆ Watch')+'</button>')};
@@ -92,7 +93,8 @@ const _dataView=dataView;
 dataView=function(){return '<div class="note">Inherited research snapshot. Sources are provided for audit, but have not been independently verified for this upgrade. Treat all observations as research inputs, not live market data.</div>'+_dataView().replace('Copy as CSV','Copy CSV').replace('<button id="copy">Copy CSV</button>','<div class="toolbar"><button id="copy">Copy CSV</button><button id="download-csv">Download CSV</button></div>')};
 const narrowMET=[
 ['Annualized revenue observations • Labs',()=>CO.filter(c=>c[2]==='Lab'&&ARR[c[0]]).map(c=>[c,RUN(c[0])[0],RUN(c[0])[1]]),money],
-['Latest quarterly revenue × 4 • Cloud',()=>CO.filter(c=>c[2]==='Cloud'&&QREV[c[0]]).map(c=>[c,QREV[c[0]][1].at(-1)*4,QREV[c[0]][0]+' · Q3 × 4']),money],
+['Annualized revenue • Cloud (latest period × periods per year)',()=>CO.filter(c=>c[2]==='Cloud'||c[2]==='Benchmark').map(c=>[c,RUN(c[0])[0],RUN(c[0])[1]]).filter(x=>x[1]!=null),money],
+['Revenue figure • Memory',()=>CO.filter(c=>c[2]==='Memory').map(c=>[c,RUN(c[0])[0],RUN(c[0])[1]]).filter(x=>x[1]!=null),money],
 ['Market capitalization • Listed snapshots',()=>CO.filter(c=>Q[c[0]]).map(c=>[c,capNum(c[0]),'Market cap · snapshot']),money],
 ['Non-market-cap valuations • Reported or proposed',()=>CO.filter(c=>!Q[c[0]]).map(c=>[c,capNum(c[0]),VAL(c[0])[2]]),money],
 ...['Active power','Contracted power','Nameplate compute','Secured grid power'].map(prefix=>[prefix+' (GW)',()=>CO.map(c=>{const d=pts(c[0]).find(x=>x[1]==='Power'&&x[2].toLowerCase().startsWith(prefix.toLowerCase()));return[c,d?.[5],d?.[2]]}),v=>v+' GW'])
@@ -113,8 +115,9 @@ document.addEventListener('input',e=>{if(e.target.id.startsWith('v-'))calc()});
 document.addEventListener('change',e=>{if(e.target.id==='infra-company'){infraFilter=e.target.value;render()}else if(e.target.id==='infra-status'){infraStatus=e.target.value;render()}else if(e.target.id==='add-watch'&&e.target.value){watch=[...new Set([...watch,e.target.value])];persist('watch',watch);render()}});
 
 
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-ch],[data-sort],[data-co],#copy");if(!t||e.target.closest("a"))return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-ch],[data-per],[data-sort],[data-co],#copy");if(!t||e.target.closest("a"))return;const d=t.dataset;
  if(d.tab){st.sec=d.tab;st.ch="";history.replaceState(null,"","#"+d.tab);render()}
+ else if(d.per){const[k,v]=d.per.split(":");st.per[k]=v;render()}
  else if(d.ch){st.ch=d.ch;render()}
  else if(d.sort){st.sort={k:d.sort,d:st.sort.k===d.sort?-st.sort.d:d.sort==="name"?1:-1};render()}
  else if(d.co)open_(d.co);
@@ -131,9 +134,20 @@ function applyTheme(){document.documentElement.dataset.theme=theme;$('#theme-swi
 applyTheme();
 $('#theme-switch').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';persist('theme',theme);applyTheme()});
 const terminalBoard=board;
-board=function(){return terminalBoard().replace('<section class="panel">','<section class="panel board-panel">').replace('Neo Lab board','AI LABS / COMPANY SCREEN').replace('Neo Cloud board','CLOUD / COMPANY SCREEN').replace('</section>','<div class="board-foot">Select a company to inspect its financial history. Revenue measures may have different scopes.</div></section>')};
+board=function(){return terminalBoard().replace('<section class="panel">','<section class="panel board-panel">').replace('Neo Lab board','AI LABS / COMPANY SCREEN').replace('Neo Cloud board','CLOUD / COMPANY SCREEN').replace('Memory board','MEMORY / COMPANY SCREEN').replace('</section>','<div class="board-foot">Select a company to inspect its financial history. Revenue measures may have different scopes.</div></section>')};
 const terminalSection=section;
 section=function(){return terminalSection().replace('<div class="tiles">','<div class="overview">')};
+function ann(d,kind){if(!d)return d;const[L,V,N]=d,yr=l=>{const m=/(\d{2})$/.exec(l);return m?2000+ +m[1]:null},g={},ord=[];
+ L.forEach((l,i)=>{const y=yr(l);if(y==null)return;if(!g[y]){g[y]=[];ord.push(y)}g[y].push([l,V[i]])});
+ if(!ord.length||ord.length===L.length&&kind==="last"&&L.every(l=>!/^Q\d /.test(l)&&!/^[A-Z][a-z]{2} /.test(l)))return[L,V,N+" Annual view: periods are already one per year or half-year, shown as collected."];
+ const qtr=L.every(l=>/^Q\d \d\d$/.test(l)),outL=[],outV=[];
+ ord.forEach(y=>{const p=g[y],vals=p.map(x=>x[1]);
+  if(kind==="last"){const v=vals.filter(x=>x!=null);if(v.length){outL.push(String(y));outV.push(v.at(-1))}return}
+  if(!qtr)return;const full=vals.length===4&&vals.every(x=>x!=null);
+  if(full){outL.push(String(y));outV.push(+vals.reduce((a,b)=>a+b,0).toFixed(3))}
+  else if(y===ord.at(-1)&&vals.every(x=>x!=null)){outL.push(y+" YTD");outV.push(+vals.reduce((a,b)=>a+b,0).toFixed(3))}});
+ if(!outL.length)return[L,V,N+" No full-year split collected, so the periods are shown as reported."];
+ return[outL,outV,kind==="last"?"Year-end value: the latest point in each year.":"Calendar-year total. YTD is the quarters reported so far."]}
 function chartVisual(labels,vals,type,fmt){
 const W=600,H=225,L=14,R=71,T=17,B=31; const v=vals.filter(x=>x!=null);if(!v.length)return '';
 const mx=Math.max(...v)*1.13||1,n=labels.length,step=(W-L-R)/Math.max(n,1),x=i=>L+step*(i+.5),y=a=>T+(H-B-T)*(1-a/mx);
@@ -147,14 +161,14 @@ let [px,py,i]=dots.at(-1);g+='<line x1="'+px+'" y1="'+py+'" x2="'+(W-R)+'" y2="'
 quote=function(){const id=st.sel[st.sec],c=byId[id],q=Q[id],r=RUN(id),v=VAL(id),s=sites.filter(x=>x.co===id),k=Object.keys(SITEID).find(k=>SITEID[k]===id),rt=k&&RATINGS[k],p=pts(id);
 const a=arrData(id),rev=QREV[id]?[QTR,QREV[id][1],QREV[id][0]+' by calendar quarter.']:REV[id];
 const options=[['arr',ARR[id]?'Run-rate':CARR[id]?'ARR':'Annualized',a,'line',money],['rev','Revenue',rev,'bar',money],['power','Power',PWR[id]?[QTR,PWR[id][1],PWR[id][0]]:null,'line',v=>+v.toFixed(1)+' GW']].filter(o=>o[2]&&o[2][1].some(x=>x!=null));
-const chosen=options.find(o=>o[0]===st.ch)||options[0];
+let chosen=options.find(o=>o[0]===st.ch)||options[0];const isA=chosen&&st.per[chosen[0]]==='a';if(isA)chosen=[chosen[0],chosen[1],ann(chosen[2],chosen[0]==='rev'?'sum':'last'),chosen[3],chosen[4]];
 let metrics=q?[card('Market cap',q[2],'Snapshot'),card('Revenue measure',money(r[0]),r[1]),card('52-week range','$'+q[3]+' – $'+q[4],'Historical range')]:[card('Valuation',v[1],v[2]),card('Revenue measure',money(r[0]),r[1]),card('Listing',CODE[id][1],c[2])];
 const seen=new Set(['Revenue','Valuation']);p.forEach(d=>{if(!seen.has(d[1])){seen.add(d[1]);metrics.push(card(d[2],d[4],d[3]))}});
 const head='<div class="quote-top"><div><div class="quote-code">'+CODE[id][0]+' <span class="tag">'+CODE[id][1]+'</span></div><h2>'+esc(c[1])+'</h2><div class="quote-desc">'+esc(c[3])+'</div></div><button class="watch-btn" data-watch="'+id+'" aria-label="Toggle watchlist">'+(watch.includes(id)?'★ Saved':'☆ Watch')+'</button></div>';
 const price=q?'<div class="quote-price"><span class="quote-value">$'+q[0].toFixed(2)+'</span><div class="change">'+pct(q[1])+'<div class="context">Price change</div></div><div class="source">'+esc(q[5])+', 2026<br>'+ext(q[7],q[6])+'</div></div>':'<div class="quote-price"><span class="quote-value">'+money(r[0])+'</span><span class="context">'+esc(r[1]||'Revenue not reported')+'</span></div>';
-const chartHtml=chosen?'<div class="chart-shell"><div class="chart-head"><h3>'+esc(chosen[1])+' history</h3><div class="chart-tabs">'+options.map(o=>'<button data-ch="'+o[0]+'" aria-pressed="'+(o===chosen)+'">'+esc(o[1])+'</button>').join('')+'</div></div><div class="chart-graphic">'+chartVisual(chosen[2][0],chosen[2][1],chosen[3],chosen[4])+'</div><div class="chart-note">'+esc(chosen[2][2]||'Historical observations; gaps are not interpolated data.')+'</div></div>':'<div class="chart-shell"><div class="empty">No time-series observations available.</div></div>';
+const chartHtml=chosen?'<div class="chart-shell"><div class="chart-head"><h3>'+esc(chosen[1])+' history</h3><div class="chart-tabs">'+options.map(o=>'<button data-ch="'+o[0]+'" aria-pressed="'+(o===chosen)+'">'+esc(o[1])+'</button>').join('')+'</div></div><div class="chart-tabs" role="group" aria-label="Chart period" style="margin-top:6px"><button data-per="'+chosen[0]+':q" aria-pressed="'+(!isA)+'">Quarterly</button><button data-per="'+chosen[0]+':a" aria-pressed="'+isA+'">Annual</button></div><div class="chart-graphic">'+chartVisual(chosen[2][0],chosen[2][1],chosen[3],chosen[4])+'</div><div class="chart-note">'+esc(chosen[2][2]||'Historical observations; gaps are not interpolated data.')+'</div></div>':'<div class="chart-shell"><div class="empty">No time-series observations available.</div></div>';
 return '<section class="panel" id="quote">'+head+price+chartHtml+'<div class="quote-metrics">'+metrics.join('')+'</div><div class="quote-details">'+(rt?'<div><h3 class="quote-subhead">CREDIT PROFILE</h3>'+GRADE[rt.grade]+' · '+rt.rows.map(x=>x.agency+' '+x.rating).join(' · ')+'<div class="chart-note">'+esc(rt.note)+'</div></div>':'')+'<div><h3 class="quote-subhead">SOURCE OBSERVATIONS · '+p.length+'</h3>'+p.map(d=>'<div class="feed"><div>'+esc(d[2])+' <span class="m">· '+esc(d[3])+'</span></div><b class="mono">'+esc(d[4])+'</b><div class="m">'+esc(d[7])+' '+ext(S[d[8]][1],S[d[8]][0])+'</div><div>'+tag(d[6])+'</div></div>').join('')+'</div>'+(s.length?'<div><h3 class="quote-subhead">DATA CENTRE SITES · '+s.length+'</h3>'+s.map(x=>'<div class="feed"><div>'+esc(x.n)+' <span class="m">· '+esc(x.loc)+'</span><div class="m">'+esc(x.stt)+' '+ext(x.src[1],x.src[0])+'</div></div><div class="mono">'+esc(x.cap)+'<div>'+tag(STATUS[x.st])+'</div></div></div>').join('')+'</div>':'')+'</div></section>'};
-const terminalRender=render;render=function(){terminalRender();const names={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};$('#tabs').querySelectorAll('button').forEach(b=>b.textContent=names[b.dataset.tab]||b.textContent);const heading={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Company Comparison',data:'Data Explorer',valuation:'Valuation Lab',infrastructure:'Infrastructure',workspace:'My Workspace'};$('#headline h2').textContent=heading[st.sec]||'AI Labs'};
+const terminalRender=render;render=function(){terminalRender();const names={lab:'AI Labs',cloud:'Cloud & Compute',memory:'Memory',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};$('#tabs').querySelectorAll('button').forEach(b=>b.textContent=names[b.dataset.tab]||b.textContent);const heading={lab:'AI Labs',cloud:'Cloud & Compute',memory:'Memory',compare:'Company Comparison',data:'Data Explorer',valuation:'Valuation Lab',infrastructure:'Infrastructure',workspace:'My Workspace'};$('#headline h2').textContent=heading[st.sec]||'AI Labs'};
 
 
 /* Arrange real research sections in normal page flow, using both columns. */
@@ -182,11 +196,11 @@ function addContextChart(column,id){
 
 function addSectorContext(column,availableHeight){
   const lab=st.sec==='lab';
-  const peers=CO.filter(c=>c[2]===(lab?'Lab':'Cloud')&&(lab?ARR[c[0]]:QREV[c[0]]))
-    .map(c=>[c,lab?RUN(c[0])[0]:QREV[c[0]][1].at(-1)*4]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>b[1]-a[1]);
+  const peers=CO.filter(c=>inSec(c,st.sec))
+    .map(c=>[c,RUN(c[0])[0]]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>b[1]-a[1]);
   const sample=peers.slice(0,Math.min(6,Math.max(3,Math.floor((availableHeight-100)/40))));
   if(sample.length<3)return;
-  const cap=sample[0][1],panel=panelSection(lab?'AI LABS · REVENUE CONTEXT':'CLOUD · REVENUE CONTEXT',lab?'Run-rate observations':'Quarterly revenue × 4','sector-context');
+  const cap=sample[0][1],panel=panelSection(lab?'AI LABS · REVENUE CONTEXT':st.sec==='memory'?'MEMORY · REVENUE CONTEXT':'CLOUD · REVENUE CONTEXT',lab?'Run-rate observations':'Annualised revenue','sector-context');
   panel.body.innerHTML=sample.map(([c,v])=>'<div class="hb"><button class="tk" data-co="'+c[0]+'">'+esc(c[1])+'</button><span><i style="width:'+Math.max(1,v/cap*100)+'%"></i></span><b>'+money(v)+'</b></div>').join('')+'<div class="chart-note">Historical observations from the existing comparison data. Dates and reporting scope may differ.</div>';
   column.append(panel.el);return panel.el
 }
@@ -229,5 +243,5 @@ function arrangeResearch(){
 }
 render=function(){flowRender();arrangeResearch()};
 let desktopFlow=innerWidth>=1080;
-window.addEventListener('resize',()=>{const next=innerWidth>=1080;if(next!==desktopFlow){desktopFlow=next;if(st.sec==='lab'||st.sec==='cloud')render()}});
+window.addEventListener('resize',()=>{const next=innerWidth>=1080;if(next!==desktopFlow){desktopFlow=next;if(['lab','cloud','memory'].includes(st.sec))render()}});
 const route=()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.sec=h;render()};addEventListener("hashchange",route);route();
