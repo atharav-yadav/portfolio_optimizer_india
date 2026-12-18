@@ -4,3 +4,56 @@ html[data-theme=light]{--bg:#f4f6f8;--panel:#fff;--panel2:#f0f2f5;--line:#dbe0e6
 @media(min-width:1080px){.cols{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}}
 @media(max-width:1079px){.market-status{display:none}.nav-label{display:none}.main-shell{padding:20px}.cols{grid-template-columns:minmax(0,1fr)}.masthead{gap:12px;padding:0 20px}.navigation,.market-tape{padding:0 20px}}
 @media(max-width:640px){.masthead{height:auto;min-height:60px;padding:12px;flex-wrap:wrap;gap:10px}.brand{min-width:0;flex:1}.brand strong{font-size:21px}.brandmark{width:30px;height:30px}.searchbar{order:3;flex-basis:100%;max-width:none}.navigation,.market-tape{padding:0 12px}nav button{padding:11px 10px;font-size:13px}.tape-label{font-size:9px;padding-right:7px}.tape button{min-width:147px;padding:8px 10px}.main-shell{padding:15px 10px}.heading h2{font-size:25px}.heading p{font-size:13px}.snapshot-label{display:none}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.overview .stat{padding:10px 12px;border-bottom:1px solid var(--line)}.overview .stat:nth-child(2){border-right:0}.overview .stat:nth-child(3),.overview .stat:nth-child(4){border-bottom:0}.overview .stat b{font-size:21px}.quote-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-metrics .stat:nth-child(3n){border-right:1px solid var(--line)}.quote-metrics .stat:nth-child(2n){border-right:0}.quote-top h2{font-size:23px}.quote-value{font-size:30px}.foot{flex-direction:column}.hb{grid-template-columns:110px 1fr 80px;gap:8px}.ph h2{font-size:13px}}
+
+/* Desktop workspace: content columns share a viewport-sized frame instead
+   of leaving a long blank column next to a scrolling company profile. */
+@media (min-width:1080px) and (min-height:650px){
+  html[data-section="lab"],html[data-section="cloud"]{height:100%;overflow:hidden}
+  html[data-section="lab"] body,html[data-section="cloud"] body{height:100%;overflow:hidden}
+  html[data-section="lab"] .terminal,html[data-section="cloud"] .terminal{
+    height:100dvh;max-width:none;display:flex;flex-direction:column;overflow:hidden
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) :is(.masthead,.navigation,.market-tape){flex:none}
+  html:is([data-section="lab"],[data-section="cloud"]) .masthead{height:58px}
+  html:is([data-section="lab"],[data-section="cloud"]) .navigation nav button{padding-block:10px}
+  html:is([data-section="lab"],[data-section="cloud"]) .tape button{padding-block:7px}
+  html:is([data-section="lab"],[data-section="cloud"]) .main-shell{
+    display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;
+    width:100%;max-width:none;margin:0;padding:14px 26px 10px;overflow:hidden
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .heading{flex:none;margin-bottom:12px}
+  html:is([data-section="lab"],[data-section="cloud"]) .heading h2{font-size:26px}
+  html:is([data-section="lab"],[data-section="cloud"]) #view{
+    display:flex;flex-direction:column;flex:1;min-height:0;gap:10px
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .overview{flex:none;margin:0}
+  html:is([data-section="lab"],[data-section="cloud"]) .overview .stat{padding:8px 14px}
+  html:is([data-section="lab"],[data-section="cloud"]) .overview .stat b{font-size:22px;margin:1px 0}
+  html:is([data-section="lab"],[data-section="cloud"]) .cols{
+    flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .board-panel{
+    display:flex;flex-direction:column;min-height:0;overflow:hidden
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .board-panel .ph,
+  html:is([data-section="lab"],[data-section="cloud"]) .board-foot{flex:none}
+  html:is([data-section="lab"],[data-section="cloud"]) .board-panel .scroll{
+    flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .board-panel thead th{
+    position:sticky;top:0;z-index:1;box-shadow:0 1px var(--line)
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) #quote{
+    min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) :is(.board-panel .scroll,#quote){
+    scrollbar-width:thin;scrollbar-color:var(--muted) var(--panel2)
+  }
+  html:is([data-section="lab"],[data-section="cloud"]) .chart-graphic svg{max-height:300px}
+  html:is([data-section="lab"],[data-section="cloud"]) .foot{flex:none;margin-top:8px;padding:6px 0 0;font-size:10px}
+}
+/* At exceptionally wide screens retain room for more financial columns. */
+@media(min-width:1650px) and (min-height:650px){
+  html:is([data-section="lab"],[data-section="cloud"]) .cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+  html:is([data-section="lab"],[data-section="cloud"]) .board-panel td{padding:12px 15px}
+}
