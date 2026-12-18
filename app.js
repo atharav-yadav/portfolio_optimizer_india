@@ -73,7 +73,7 @@ function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""
 const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["compare","Compare"],["data","All data"]];
 function render(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-pressed="${st.sec===t[0]}">${t[1]}</button>`).join("");
  $("#view").innerHTML=st.sec==="compare"?compare():st.sec==="data"?dataView():section();if(st.sec==="data")fill()}
-function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080||innerHeight<650)$("#quote").scrollIntoView({behavior:"smooth"})}
+function open_(id){st.sec=byId[id][2]==="Lab"?"lab":"cloud";st.sel[st.sec]=id;st.ch="";render();history.replaceState(null,"","#"+st.sec);if(innerWidth<1080)$("#quote").scrollIntoView({behavior:"smooth"})}
 $("#tape").innerHTML=Object.keys(Q).map(id=>`<button data-co="${id}"><b class="am">${CODE[id][0]}</b><span>${Q[id][0].toFixed(2)}</span>${pct(Q[id][1])}<span class="m">${Q[id][5].split(/,| close/)[0]}</span></button>`).join("");
 $("#names").innerHTML=CO.map(c=>`<option value="${c[1]}">${CODE[c[0]][0]}</option>`).join("");
 /* Additional research tools. Financial observations are inherited from the original snapshot; no source verification is implied. */
@@ -156,18 +156,78 @@ const chartHtml=chosen?'<div class="chart-shell"><div class="chart-head"><h3>'+e
 return '<section class="panel" id="quote">'+head+price+chartHtml+'<div class="quote-metrics">'+metrics.join('')+'</div><div class="quote-details">'+(rt?'<div><h3 class="quote-subhead">CREDIT PROFILE</h3>'+GRADE[rt.grade]+' · '+rt.rows.map(x=>x.agency+' '+x.rating).join(' · ')+'<div class="chart-note">'+esc(rt.note)+'</div></div>':'')+'<div><h3 class="quote-subhead">SOURCE OBSERVATIONS · '+p.length+'</h3>'+p.map(d=>'<div class="feed"><div>'+esc(d[2])+' <span class="m">· '+esc(d[3])+'</span></div><b class="mono">'+esc(d[4])+'</b><div class="m">'+esc(d[7])+' '+ext(S[d[8]][1],S[d[8]][0])+'</div><div>'+tag(d[6])+'</div></div>').join('')+'</div>'+(s.length?'<div><h3 class="quote-subhead">DATA CENTRE SITES · '+s.length+'</h3>'+s.map(x=>'<div class="feed"><div>'+esc(x.n)+' <span class="m">· '+esc(x.loc)+'</span><div class="m">'+esc(x.stt)+' '+ext(x.src[1],x.src[0])+'</div></div><div class="mono">'+esc(x.cap)+'<div>'+tag(STATUS[x.st])+'</div></div></div>').join('')+'</div>':'')+'</div></section>'};
 const terminalRender=render;render=function(){terminalRender();const names={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};$('#tabs').querySelectorAll('button').forEach(b=>b.textContent=names[b.dataset.tab]||b.textContent);const heading={lab:'AI Labs',cloud:'Cloud & Compute',compare:'Company Comparison',data:'Data Explorer',valuation:'Valuation Lab',infrastructure:'Infrastructure',workspace:'My Workspace'};$('#headline h2').textContent=heading[st.sec]||'AI Labs'};
 
-/* Keep the screen and chart independently scrollable and retain scroll positions
-   when sorting, adding a watchlist item or selecting another chart measure. */
-const workspaceRender=render;
-let lastSection='',lastCompany='';
-render=function(){
- const boardPos=$('.board-panel .scroll')?.scrollTop||0, quotePos=$('#quote')?.scrollTop||0;
- const sec=st.sec, company=st.sel[sec]||'', sameSection=lastSection===sec,sameCompany=sameSection&&lastCompany===company;
- document.documentElement.dataset.section=sec;
- workspaceRender();
- const boardScroll=$('.board-panel .scroll'),profile=$('#quote');
- if(boardScroll){boardScroll.tabIndex=0;boardScroll.setAttribute('role','region');boardScroll.setAttribute('aria-label','Scrollable company screen');if(sameSection)boardScroll.scrollTop=boardPos}
- if(profile){profile.tabIndex=0;profile.setAttribute('aria-label','Scrollable company research profile');if(sameCompany)profile.scrollTop=quotePos}
- lastSection=sec;lastCompany=company;
-};
+
+/* Arrange real research sections in normal page flow, using both columns. */
+const flowRender=render;
+function panelSection(title,label,klass){
+ const el=document.createElement('section');el.className='panel research-evidence '+klass;
+ const heading=document.createElement('div');heading.className='ph';
+ const h=document.createElement('h2');h.textContent=title;
+ const count=document.createElement('span');count.className='m';count.textContent=label;
+ heading.append(h,count);
+ const body=document.createElement('div');body.className='pb';
+ el.append(heading,body);return {el,body,count}
+}
+function addContextChart(column,id){
+ const qrev=QREV[id]?[QTR,QREV[id][1],QREV[id][0]+' by calendar quarter.']:REV[id];
+ const arr=arrData(id),power=PWR[id]?[QTR,PWR[id][1],PWR[id][0]]:null;
+ const choices=[['rev','Quarterly revenue',qrev,'bar',money],['arr',ARR[id]?'Run-rate revenue':CARR[id]?'Reported ARR':'Annualized revenue estimate',arr,'line',money],['power','Power capacity',power,'line',v=>+v.toFixed(1)+' GW']].filter(o=>o[2]&&o[2][1].some(x=>x!=null));
+ const selected=st.ch||$('#quote .chart-tabs button[aria-pressed=true]')?.dataset.ch;
+ const context=choices.find(o=>o[0]!==selected);
+ if(!context)return null;
+ const el=document.createElement('section');el.className='panel supplemental-chart';
+ el.innerHTML='<div class="ph"><h2>'+esc(context[1])+'</h2><span class="m">Historical series</span></div><div class="chart-shell"><div class="chart-graphic">'+chartVisual(context[2][0],context[2][1],context[3],context[4])+'</div><div class="chart-note">'+esc(context[2][2]||'Historical observations.')+'</div></div>';
+ column.append(el);return el
+}
+
+function addSectorContext(column,availableHeight){
+  const lab=st.sec==='lab';
+  const peers=CO.filter(c=>c[2]===(lab?'Lab':'Cloud')&&(lab?ARR[c[0]]:QREV[c[0]]))
+    .map(c=>[c,lab?RUN(c[0])[0]:QREV[c[0]][1].at(-1)*4]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>b[1]-a[1]);
+  const sample=peers.slice(0,Math.min(6,Math.max(3,Math.floor((availableHeight-100)/40))));
+  if(sample.length<3)return;
+  const cap=sample[0][1],panel=panelSection(lab?'AI LABS · REVENUE CONTEXT':'CLOUD · REVENUE CONTEXT',lab?'Run-rate observations':'Quarterly revenue × 4','sector-context');
+  panel.body.innerHTML=sample.map(([c,v])=>'<div class="hb"><button class="tk" data-co="'+c[0]+'">'+esc(c[1])+'</button><span><i style="width:'+Math.max(1,v/cap*100)+'%"></i></span><b>'+money(v)+'</b></div>').join('')+'<div class="chart-note">Historical observations from the existing comparison data. Dates and reporting scope may differ.</div>';
+  column.append(panel.el);return panel.el
+}
+function arrangeResearch(){
+ const cols=$('.cols'),boardEl=cols?.querySelector('.board-panel'),profile=cols?.querySelector('#quote');if(!boardEl||!profile)return;
+ const id=st.sel[st.sec],details=profile.querySelector('.quote-details'),parts=Array.from(details?.children||[]);
+ const sources=parts.find(x=>x.querySelector('h3')?.textContent.startsWith('SOURCE OBSERVATIONS'));
+ const sitePart=parts.find(x=>x.querySelector('h3')?.textContent.startsWith('DATA CENTRE SITES'));
+ const sourceRows=Array.from(sources?.querySelectorAll('.feed')||[]),siteRows=Array.from(sitePart?.querySelectorAll('.feed')||[]);
+ sources?.remove();sitePart?.remove();if(details&&!details.children.length)details.remove();
+ const left=document.createElement('div'),right=document.createElement('div');left.className='research-column research-left';right.className='research-column research-right';
+ cols.append(left,right);left.append(boardEl);right.append(profile);
+ if(siteRows.length){const sitesPanel=panelSection(byId[id][1]+' · DATA CENTRE SITES',siteRows.length+' sites','infrastructure-profile');siteRows.forEach(row=>sitesPanel.body.append(row));left.append(sitesPanel.el)}
+ const desktop=innerWidth>=1080;
+ if(!sourceRows.length)return;
+ const sourceTitle=byId[id][1]+' · SOURCE OBSERVATIONS';
+ const sourcePanel=panelSection(sourceTitle,sourceRows.length+' observations','source-profile');
+ sourceRows.forEach(r=>sourcePanel.body.append(r));right.append(sourcePanel.el);
+ if(!desktop)return;
+ // Where the directory makes the left stack taller, show an available
+ // complementary historical series on the right (never invented content).
+ const height=x=>x.getBoundingClientRect().height;
+ if(height(left)-height(right)>175&&siteRows.length){const extra=addContextChart(right,id);if(extra)right.insertBefore(extra,sourcePanel.el)}
+ const gap=height(right)-height(left);
+ if(gap>145&&sourceRows.length>=2){
+   // Allocate the earliest portion of source observations to the shorter
+   // column, keeping each observation intact and maintaining source links.
+   let best=0,bestGap=Math.abs(gap),sum=0;
+   const rowHeights=sourceRows.map(row=>height(row));
+   const overhead=height(sourcePanel.el)-rowHeights.reduce((a,b)=>a+b,0);
+   for(let n=1;n<=sourceRows.length;n++){
+     sum+=rowHeights[n-1];const added=sum+overhead+12,removed=n===sourceRows.length?height(sourcePanel.el)+12:sum;
+     const discrepancy=Math.abs(gap-added-removed);
+     if(discrepancy<bestGap-25){best=n;bestGap=discrepancy}
+   }
+   if(best===sourceRows.length){left.append(sourcePanel.el)}
+   else if(best>0){const leftSource=panelSection(sourceTitle,best+' observations','source-profile');sourceRows.slice(0,best).forEach(r=>leftSource.body.append(r));left.append(leftSource.el);sourcePanel.count.textContent=(sourceRows.length-best)+' observations'}
+ }
+ const remainder=height(left)-height(right);if(remainder>270){const context=addSectorContext(right,remainder);if(context&&Math.abs(height(left)-height(right))>=remainder)context.remove()}
+}
+render=function(){flowRender();arrangeResearch()};
+let desktopFlow=innerWidth>=1080;
+window.addEventListener('resize',()=>{const next=innerWidth>=1080;if(next!==desktopFlow){desktopFlow=next;if(st.sec==='lab'||st.sec==='cloud')render()}});
 const route=()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.sec=h;render()};addEventListener("hashchange",route);route();
