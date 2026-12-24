@@ -116,8 +116,16 @@
  function alertsPage(){return panel('Price alerts','<div id="neo-market-status">'+status()+'</div><div class="note">In-app monitoring only. Triggers on a newly received quote at/above or at/below the threshold, fires once, and can be re-armed. The website must be open, visible and connected. Delayed/last-close quotes can trigger; there is no guaranteed real-time or background delivery.</div><form method="post" id="alert-form"><div class="fields"><label>Stock<select name="company">'+sel('coreweave')+'</select></label><label>Condition<select name="direction"><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Target price ($)<input name="target" type="number" min="0.000001" step="any" required placeholder="100"></label></div><div class="market-actions"><button class="action" type="submit">Create alert</button><span class="m" id="alert-message" role="status"></span></div></form><div id="neo-alerts">'+alertsOutput()+'</div>')}
  const views={live,charts:chartsPage,portfolio:portfolioPage,screener:screenerPage,alerts:alertsPage};
  const origRender=render;
+ function profileValuation(){
+  if(!['lab','cloud','memory'].includes(st.sec))return;
+  const id=st.sel[st.sec];if(!validId(id))return;
+  const q=apiQuote(id),v=valueFor(id),host=$('#quote .quote-top');if(!host)return;
+  let el=$('#company-valuation');
+  if(!el){el=document.createElement('div');el.id='company-valuation';el.className='api-company-price';host.after(el)}
+  el.innerHTML='<span class="m">CALCULATED VALUATION · '+(q?'LATEST RECEIVED QUOTE':'NO API QUOTE')+'</span><div class="mini-valuation">'+valuationCols.map(([key,label,format])=>'<span>'+label+' <strong>'+format(v[key])+'</strong></span>').join('')+'</div><div class="m">'+(q?esc(quoteTime(q.time))+' · May be delayed; multiples use available per-share fundamentals.':'Connect the quote provider to calculate current market cap and multiples. Dated observations remain below.')+'</div><button type="button" data-chart-link="'+id+'">Stock chart</button>';
+ }
  render=function(){
-  if(!isMarket()){origRender();const lab=st.sec==='lab'||st.sec==='cloud';if(lab){const id=st.sel[st.sec];if(validId(id)){const q=apiQuote(id),v=valueFor(id),el=document.createElement('div');el.className='api-company-price';el.innerHTML='<span class="m">CALCULATED VALUATION · CURRENT API QUOTE</span><div class="mini-valuation"><span>Market cap <strong>'+capfmt(v.marketCap)+'</strong></span><span>P/E <strong>'+mult(v.pe)+'</strong></span><span>P/S <strong>'+mult(v.ps)+'</strong></span></div><button type="button" data-chart-link="'+id+'">Stock chart</button>';$('#quote .quote-top')?.after(el)}}return}
+  if(!isMarket()){origRender();profileValuation();return}
   $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-pressed="'+(st.sec===t[0])+'">'+esc(({lab:'AI Labs',cloud:'Cloud & Compute',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'})[t[0]]||t[1])+'</button>').join('');
   $('#headline').innerHTML='<h2>'+pages[st.sec][0]+'</h2><p>'+pages[st.sec][1]+'</p>';$('#view').innerHTML=views[st.sec]();
   syncBadge();
@@ -126,6 +134,7 @@
  const oldRender=render;render=function(){oldRender();syncBadge()};
  const update=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
  function refreshOutputs(){
+  profileValuation();
   if(st.sec==='live'){update('neo-val-table',valuationTable());update('neo-live-compare',comparison());update('fund-detail',fundDetail());const e=$('#fund-status');if(e)e.textContent=fundStatus+(fundAt?' · fetched '+datetime(fundAt):'')}
   if(st.sec==='charts'){update('neo-chart-summary',chartSummary());update('neo-chart-observed',chartObserved())}
   if(st.sec==='portfolio'){update('neo-portfolio',portfolioOutput());update('neo-portfolio-chart',portfolioChart())}

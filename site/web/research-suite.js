@@ -14,12 +14,11 @@
  const update=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
  const loadBtn=(id,txt)=>'<button type="button" id="'+id+'">'+txt+'</button>';
  const nonUS=['skhynix','samsung','kioxia'];
- const financialSelect=id=>select(id)+nonUS.map(k=>'<option value="'+k+'" '+(k===id?'selected':'')+'>'+esc(CODE[k][0]+' · '+byId[k][1])+'</option>').join('');
  const companyOptions=select('coreweave'), market=()=>window.neoMarketView?.()||{fields:{},values:{},positions:[]};
  let secId='coreweave',period='annual',statement='income',secData={},secErrors={},secBusy={},earnings=null,earnStatus='Connect Finnhub to load earnings',historyId='coreweave',industryCat='Power',industryCompany='',modelTokenIn=1,modelTokenOut=1;
  let quantId='coreweave',qInputs={revenue:10,growth:25,margin:15,wacc:12,terminal:3,debt:2,shares:.2},rankWeights={pe:1,ps:1,change:1,risk:0},analystId='coreweave',question='',transcript='',priorTranscript='',analystOutput='',draftTitle='',bg=null,bgStatus='No background check loaded',cloud=null,cloudStatus='Cloud not checked',syncBusy=false,autoSync=!!saved('sync-enabled',false),lastSynced=saved('sync-baseline',''),syncRevision=saved('sync-revision',0);
- const pageDefs={fundamentals:['Financial Research','SEC EDGAR, earnings and recorded valuation history.'],industry:['AI Intelligence','Capacity, utilisation, capex, funding and model pricing with source dates.'],quant:['Quant Lab','DCF sensitivity, reverse DCF, portfolio risk and transparent ranking.'],analyst:['Research Analyst','Local evidence search, transcript analysis, research reports and daily brief.'],hub:['Data Hub','Private cloud sync, exports and unattended update status.']};
- for(const [id,[title,desc]] of Object.entries(pageDefs)){TABS.push([id,({fundamentals:'Financials',industry:'AI Intel',quant:'Quant',analyst:'Analyst',hub:'Data Hub'})[id]]);titles[id]=[title,desc]}
+ const pageDefs={industry:['AI Intelligence','Capacity, utilisation, capex, funding and model pricing with source dates.'],quant:['Quant Lab','DCF sensitivity, reverse DCF, portfolio risk and transparent ranking.'],analyst:['Research Analyst','Local evidence search, transcript analysis, research reports and daily brief.'],hub:['Data Hub','Private cloud sync, exports and unattended update status.']};
+ for(const [id,[title,desc]] of Object.entries(pageDefs)){TABS.push([id,({industry:'AI Intel',quant:'Quant',analyst:'Analyst',hub:'Data Hub'})[id]]);titles[id]=[title,desc]}
  const originalRender=render;
  const sourcePages=new Set(Object.keys(pageDefs));
  function open(section){st.sec=section;history.replaceState(null,'','#'+section);render()}
@@ -30,10 +29,10 @@
  const balance=[['assets','Total assets'],['liabilities','Total liabilities'],['equity','Equity'],['cash','Cash equivalents'],['currentAssets','Current assets'],['currentLiabilities','Current liabilities'],['debt','Reported long-term debt*']];
  const cash=[['ocf','Operating cash flow'],['capex','Capital expenditures'],['fcf','FCF (OCF − capex)'],['investing','Investing cash flow'],['financing','Financing cash flow']];
  async function fetchSec(id,force=false){
-  if(nonUS.includes(id))return;
+  if(!ids.includes(id))return;
   if(secBusy[id]||(!force&&secData[id]?.fetchedAt&&Date.now()-secData[id].fetchedAt<21600000))return;
   secBusy[id]=true;delete secErrors[id];refreshResearch();
-  try{const res=await fetch('/api/sec?company='+encodeURIComponent(id),{cache:'no-store'}),j=await res.json();if(!res.ok)throw Error(j.error||'SEC unavailable');secData[id]=j}
+  try{const res=await fetch('/api/sec?company='+encodeURIComponent(id),{cache:'no-store'}),j=await res.json().catch(()=>{throw Error('SEC endpoint unavailable in this build. Use the filing links below.')});if(!res.ok)throw Error(j.error||'SEC unavailable');secData[id]=j}
   catch(e){secErrors[id]=e.message||'SEC unavailable'}finally{secBusy[id]=false;refreshResearch()}
  }
  function issuerSnapshot(id,mode){
@@ -43,7 +42,7 @@
  }
  function financialOutput(){
   if(nonUS.includes(secId))return note('This company reports outside US SEC EDGAR. Annual and quarterly company-reported income observations are available below; full balance sheet and cash flow are not automatically supplied on the free plan.')+(statement==='income'?issuerSnapshot(secId,period):blank('No standardized '+statement+' statement. See the company investor relations link below.'));
-  const s=secData[secId],status=secBusy[secId]?'Loading SEC filings…':secErrors[secId]||s?.status||'Select a company and load filings.';
+  const s=secData[secId],status=secBusy[secId]?'Loading SEC filings…':secErrors[secId]||s?.status||'Load filings for this company.';
   const rows=s?.[period]||[],list=statement==='income'?income:statement==='balance'?balance:cash;
   const body=rows.length?table(['Reported USD billions',...rows.map(r=>esc(r.end))],list.map(([k,l])=>[l,...rows.map(r=>{
    const v=r.fields[k],source=r.sources?.[k]||r.sources?.debtTotal||r.sources?.debtNoncurrent,link=source&&filingLink(s.cik,source.accn);
@@ -56,14 +55,33 @@
   return (issuerScope?note(issuerScope):'')+'<div class="market-status-line"><span>'+esc(status)+'</span><span class="m">'+(s?.fetchedAt?'Fetched '+esc(dt(s.fetchedAt)):'SEC public data · no key')+'</span>'+safeLink(s?.cik?'https://www.sec.gov/edgar/browse/?CIK='+Number(s.cik):'https://www.sec.gov/edgar/search/', 'SEC EDGAR')+'</div>'+kpis+body+(rows.length?'<h3 class="quote-subhead">Profitability and balance-sheet ratios</h3>'+table(['Ratio',...rows.map(r=>esc(r.end))],metricsRows.map(([l,k,formatter])=>[l,...rows.map((_,i)=>formatter(M.financialMetrics(rows,i)[k]))])):'')+
   (statement==='income'?issuerSnapshot(secId,period):'')+note('Annual and standalone quarter facts only; some cash-flow quarters are reported YTD and therefore omitted. *Debt uses available long-term debt tags, may exclude other debt/leases. ROIC estimates NOPAT using reported effective tax rate and average equity + reported debt − cash, when comparable annual data exist. Verify each filing.');
  }
- function filingsOutput(){if(nonUS.includes(secId))return safeLink(COVERAGE_IR[secId],name(secId)+' investor relations')+'<div class="m">Official results and financial reports.</div>';const s=secData[secId];return s?.filings?.length?table(['Form','Filed','Period','Source'],s.filings.map(r=>[esc(r.form),esc(r.date||'—'),esc(r.period||'—'),safeLink(r.url,'Read SEC filing')])):blank(secBusy[secId]?'Loading filings…':'No filing list loaded. Open EDGAR if unavailable.')}
+ function filingsOutput(){if(nonUS.includes(secId))return safeLink(COVERAGE_IR[secId],name(secId)+' investor relations')+'<div class="m">Official results and financial reports.</div>';const s=secData[secId];return s?.filings?.length?table(['Form','Filed','Period','Source'],s.filings.map(r=>[esc(r.form),esc(r.date||'—'),esc(r.period||'—'),safeLink(r.url,'Read SEC filing')])):blank(secBusy[secId]?'Loading filings…':'No filing list loaded.')+safeLink('https://www.sec.gov/edgar/search/','Search SEC EDGAR')}
  function earningsOutput(){
-  const e=earnings;return '<div class="m">'+esc(earnStatus)+(e?.fetchedAt?' · '+esc(dt(e.fetchedAt)):'')+'</div><h3 class="quote-subhead">Upcoming earnings · next 30 days</h3>'+(e?.upcoming?.length?table(['Symbol','Date','Session','Adj. EPS est.','Revenue est.'],e.upcoming.map(r=>[esc(r.symbol),esc(r.date),esc(r.hour||'—'),dol(r.epsEstimate),bill(r.revenueEstimate)])):blank('No upcoming events returned.'))+'<h3 class="quote-subhead">Historical EPS surprise · up to four quarters per stock</h3>'+(e?.history?.length?table(['Symbol','Period','Actual','Estimate','Surprise','Surprise %'],e.history.map(r=>[esc(r.symbol),esc(r.period),dol(r.actual),dol(r.estimate),dol(r.surprise),pct(r.surprisePercent)])):blank('No EPS surprise data returned.'))+'<div class="m">Finnhub free-tier coverage varies. Calendar EPS and revenue may be adjusted/non-GAAP. '+esc(e?.errors?.join(' · ')||'')+'</div>';
+  const e=earnings, symbol=sym(secId).toUpperCase();
+  const upcoming=(e?.upcoming||[]).filter(r=>String(r.symbol).toUpperCase()===symbol);
+  const history=(e?.history||[]).filter(r=>String(r.symbol).toUpperCase()===symbol);
+  return '<div class="m">'+esc(earnStatus)+(e?.fetchedAt?' · '+esc(dt(e.fetchedAt)):'')+'</div><h3 class="quote-subhead">Upcoming earnings · next 30 days</h3>'+(upcoming.length?table(['Symbol','Date','Session','Adj. EPS est.','Revenue est.'],upcoming.map(r=>[esc(r.symbol),esc(r.date),esc(r.hour||'—'),dol(r.epsEstimate),bill(r.revenueEstimate)])):blank('No upcoming events returned for this company.'))+'<h3 class="quote-subhead">Historical EPS surprises</h3>'+(history.length?table(['Symbol','Period','Actual','Estimate','Surprise','Surprise %'],history.map(r=>[esc(r.symbol),esc(r.period),dol(r.actual),dol(r.estimate),dol(r.surprise),pct(r.surprisePercent)])):blank('No EPS surprise data returned for this company.'))+'<div class="m">Finnhub free-tier coverage varies. Calendar EPS and revenue may be adjusted/non-GAAP.</div>';
  }
+
  function valuationHistory(){
   const h=obj('valuation-history')[historyId]||[];return h.length?table(['Observed','Provider quote time','Market cap','P/E','P/S','P/B','P/FCF','EV/EBITDA'],h.slice(-60).reverse().map(x=>[esc(dt(x.at)),esc(dt(x.time*1000)),fin(x.marketCap)?bill(x.marketCap*1e6):'—',...['pe','ps','pb','pfcf','evEbitda'].map(k=>mul(x[k]))])):blank('History starts when a quote and fundamentals are received. No synthetic backfill.');
  }
- function fundamentalsPage(){return panel('Financial statements · SEC EDGAR / issuer reports','<div class="market-formhead"><label>Company<select id="sec-company">'+financialSelect(secId)+'</select></label><div class="period-control"><span class="m">Reporting period</span><div class="period-switch" role="group" aria-label="Financial statement period">'+['annual','quarterly'].map(k=>'<button type="button" data-sec-period="'+k+'" aria-pressed="'+(period===k)+'">'+(k==='annual'?'Annual':'Quarterly')+'</button>').join('')+'</div></div><label>Statement<select id="sec-statement">'+[['income','Income statement'],['balance','Balance sheet'],['cash','Cash flow']].map(([k,l])=>'<option value="'+k+'" '+(statement===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+loadBtn('sec-load','Load / refresh filings')+loadBtn('sec-csv','Export statement CSV')+'</div><div id="sec-output">'+financialOutput()+'</div>')+panel('Recent filings','<div id="filing-output">'+filingsOutput()+'</div>')+panel('Earnings calendar and surprises','<div id="earn-output">'+earningsOutput()+'</div>')+panel('Historical valuation observations','<div class="market-formhead"><label>Company<select id="valuation-history-id">'+select(historyId)+'</select></label>'+loadBtn('history-export','Export history CSV')+'</div><div id="value-history">'+valuationHistory()+'</div><div class="m">Recorded at the time of each quote/calculation; ratios can change with new or manually updated fundamentals. Not reconstructed historical ratios.</div>')}
+ const companySection=(title,body)=>'<section class="company-financial-block"><div class="ph"><h2>'+esc(title)+'</h2></div><div class="pb">'+body+'</div></section>';
+ const selectedProfile=()=>['lab','cloud','memory'].includes(st.sec)?st.sel[st.sec]:null;
+ window.neoCompanyFinancials=(id,mode)=>{
+  secId=historyId=id;
+  period=mode==='quarterly'?'quarterly':'annual';
+  if(!ids.includes(id)&&!nonUS.includes(id)){
+   return companySection('Financial statements',blank('Standardized statements are not available for this company through the connected data providers. See the sourced financial record above.')+(COVERAGE_IR[id]?safeLink(COVERAGE_IR[id],'Investor relations'):''));
+  }
+  const annualQuarterly='<div class="period-control"><span class="m">Statement period</span><div class="period-switch" role="group" aria-label="Financial statement period">'+['annual','quarterly'].map(k=>'<button type="button" data-sec-period="'+k+'" aria-pressed="'+(period===k)+'">'+(k==='annual'?'Annual':'Quarterly')+'</button>').join('')+'</div></div>';
+  const controls='<div class="market-formhead">'+annualQuarterly+'<label>Statement<select id="sec-statement">'+[['income','Income statement'],['balance','Balance sheet'],['cash','Cash flow']].map(([k,l])=>'<option value="'+k+'" '+(statement===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+(ids.includes(id)?loadBtn('sec-load','Load / refresh filings'):'')+loadBtn('sec-csv','Export statement CSV')+'</div>';
+  return companySection('Financial statements · '+(nonUS.includes(id)?'Issuer reports':'SEC EDGAR'),controls+'<div id="sec-output">'+financialOutput()+'</div>')+
+   companySection('Recent filings','<div id="filing-output">'+filingsOutput()+'</div>')+
+   (ids.includes(id)?companySection('Earnings calendar and surprises','<div id="earn-output">'+earningsOutput()+'</div>')+
+   companySection('Historical valuation observations',loadBtn('history-export','Export history CSV')+'<div id="value-history">'+valuationHistory()+'</div><div class="m">Recorded at the time of each quote/calculation; ratios can change with new or manually updated fundamentals. Not reconstructed historical ratios.</div>'):'');
+ };
+
  const categories=['Power','Capex','Funding','Valuation','GPU capacity','GPU utilisation','Construction','Demand','Memory products'];
  function industryRows(){
   const inherited=D.filter(r=>categories.includes(r[1])).map(r=>({id:r[0],category:r[1],metric:r[2],date:r[3],value:r[4],source:S[r[8]]?.[1],label:S[r[8]]?.[0]||'Source',note:r[7],confidence:r[6]+(ADDED_COMPANIES.some(x=>x[0]===r[0])?' · issuer disclosure':' · inherited'),key:null}));
@@ -179,22 +197,21 @@
  function bgOutput(){
   return '<div class="market-status-line"><span>'+esc(bgStatus)+'</span><span class="m">'+(bg?.quoteCount??0)+' quotes · '+(bg?.filings?.length??0)+' recent filings · '+(bg?.triggered?.length??0)+' triggered alerts in latest check</span></div><div class="market-actions">'+loadBtn('background-read','Read latest check')+loadBtn('background-run','Run check now')+loadBtn('background-brief','Open research brief')+'</div>'+((bg?.triggered||[]).length?table(['Alert','Price','Target','Quote time'],bg.triggered.map(a=>[esc(a.symbol||a.id),dol(a.price),dol(a.target),esc(dt(a.time*1000))])):'')+note('Hourly background checks use the hosted Finnhub secret. They evaluate cloud-synced alerts only, are not exchange streaming, and update the shared brief. The scheduler must be configured; a saved check timestamp proves actual execution.');
  }
- function hubPage(){return panel('Private workspace sync','<div id="cloud-output">'+cloudOutput()+'</div>')+panel('Scheduled research and background alerts','<div id="bg-output">'+bgOutput()+'</div>')+panel('Research exports and backups','<div class="market-actions">'+loadBtn('export-json','Download workspace JSON')+loadBtn('export-portfolio','Portfolio CSV (Excel)')+loadBtn('export-watch','Watchlist CSV (Excel)')+loadBtn('export-alerts','Alerts CSV (Excel)')+loadBtn('export-prices','Recorded quotes CSV (Excel)')+'</div><div class="m">CSV files open in Excel or Sheets. Exports include source inputs and local records, never your API key. SEC statements, industry observations and valuation history have exports in their respective tabs.</div>')+panel('Free data and refresh policy','<div class="note">Finnhub server secret is managed through private hosting settings. Quotes refresh once per minute while open; fundamentals and earnings every six hours; SEC on request with six-hour cache. No paid market data, model, transcript or broker API. Background scheduler frequency is shown by its saved schedule in ChatGPT.</div>')}
- const views={fundamentals:fundamentalsPage,industry:industryPage,quant:quantPage,analyst:analystPage,hub:hubPage};
+ function hubPage(){return panel('Private workspace sync','<div id="cloud-output">'+cloudOutput()+'</div>')+panel('Scheduled research and background alerts','<div id="bg-output">'+bgOutput()+'</div>')+panel('Research exports and backups','<div class="market-actions">'+loadBtn('export-json','Download workspace JSON')+loadBtn('export-portfolio','Portfolio CSV (Excel)')+loadBtn('export-watch','Watchlist CSV (Excel)')+loadBtn('export-alerts','Alerts CSV (Excel)')+loadBtn('export-prices','Recorded quotes CSV (Excel)')+'</div><div class="m">CSV files open in Excel or Sheets. Exports include source inputs and local records, never your API key. SEC statements and valuation history can be exported directly from company profiles; industry observations from AI Intel.</div>')+panel('Free data and refresh policy','<div class="note">Finnhub server secret is managed through private hosting settings. Quotes refresh once per minute while open; fundamentals and earnings every six hours; SEC on request with six-hour cache. No paid market data, model, transcript or broker API. Background scheduler frequency is shown by its saved schedule in ChatGPT.</div>')}
+ const views={industry:industryPage,quant:quantPage,analyst:analystPage,hub:hubPage};
  function refreshResearch(){
-  if(st.sec==='fundamentals'){update('sec-output',financialOutput());update('filing-output',filingsOutput());update('earn-output',earningsOutput());update('value-history',valuationHistory())}
+  if(selectedProfile()===secId&&(ids.includes(secId)||nonUS.includes(secId))){update('sec-output',financialOutput());update('filing-output',filingsOutput());update('earn-output',earningsOutput());update('value-history',valuationHistory())}
   if(st.sec==='industry'){update('industry-rows',industryOutput());update('model-rows',modelOutput())}
   if(st.sec==='quant'){update('quant-results',quantOutput());update('quant-risk',riskOutput());update('rank-results',rankingOutput())}
   if(st.sec==='analyst')update('draft-list',draftList());
   if(st.sec==='hub'){update('cloud-output',cloudOutput());update('bg-output',bgOutput())}
  }
  render=function(){
-  if(!sourcePages.has(st.sec)){originalRender();return}
+  if(!sourcePages.has(st.sec)){originalRender();const id=selectedProfile();if(id&&ids.includes(id)&&!secData[id]&&!secBusy[id]&&!secErrors[id])fetchSec(id);return}
   const names={lab:'AI Labs',cloud:'Cloud & Compute',memory:'Memory',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};
   $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-pressed="'+(st.sec===t[0])+'">'+esc(names[t[0]]||t[1])+'</button>').join('');
   const t=pageDefs[st.sec];$('#headline').innerHTML='<h2>'+t[0]+'</h2><p>'+t[1]+'</p>';$('#view').innerHTML=views[st.sec]();
   $('.snapshot-label').innerHTML='<span>RESEARCH TOOLS</span><small>Source-aware · free data</small>';
-  if(st.sec==='fundamentals'&&!secData[secId]&&!secBusy[secId]&&!secErrors[secId])fetchSec(secId);
   if(st.sec==='hub'&&!cloud&&!syncBusy&&cloudStatus==='Cloud not checked'){checkCloud();loadBackground()}
  };
  window.neoEarnings=(data,status)=>{earnings=data;earnStatus=status;refreshResearch()};
@@ -209,15 +226,12 @@
  function csvEscape(v){let x=String(v??'');if(/^[=+\-@\t\r]/.test(x)&&!/^[-+]?\d+(\.\d+)?$/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
  function download(filename,content,type='text/csv;charset=utf-8'){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  const csv=(filename,rows)=>download(filename,rows.map(r=>r.map(csvEscape).join(',')).join('\n'));
- function exportHistory(){csv('neo-valuation-history.csv',[['Observed','Quote time','Market cap USD M','P/E','P/S','P/B','P/FCF','EV/EBITDA'],...(obj('valuation-history')[historyId]||[]).map(r=>[dt(r.at),dt(r.time*1000),r.marketCap,r.pe,r.ps,r.pb,r.pfcf,r.evEbitda])])}
+ function exportHistory(){csv(sym(historyId)+'-valuation-history.csv',[['Observed','Quote time','Market cap USD M','P/E','P/S','P/B','P/FCF','EV/EBITDA'],...(obj('valuation-history')[historyId]||[]).map(r=>[dt(r.at),dt(r.time*1000),r.marketCap,r.pe,r.ps,r.pb,r.pfcf,r.evEbitda])])}
  function analystResult(t){analystOutput=t;update('analyst-output',resultArea());$('#analyst-output')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
  function https(s){try{return new URL(s).protocol==='https:'}catch{return false}}
  const uid=()=>crypto.randomUUID();
  document.addEventListener('change',e=>{const a=e.target,id=a.id;
-  if(id==='sec-company'){secId=a.value;refreshResearch();fetchSec(secId)}
-  if(id==='sec-period'){period=a.value;refreshResearch()}
   if(id==='sec-statement'){statement=a.value;refreshResearch()}
-  if(id==='valuation-history-id'){historyId=a.value;refreshResearch()}
   if(id==='industry-cat'){industryCat=a.value;refreshResearch()}
   if(id==='industry-company'){industryCompany=a.value;refreshResearch()}
   if(id==='quant-id'){quantId=a.value;refreshResearch()}
@@ -241,8 +255,7 @@
   if(id==='model-form'){const input=Number(get('input')),output=Number(get('output'));if(!fin(input)||!fin(output)||input<0||output<0)return;const a=arr('model-prices');a.push({key:uid(),provider:get('provider'),model:get('model'),input,output,date:get('date'),source:get('source')});persist('model-prices',a);form.reset();refreshResearch()}
  });
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(b.dataset.secPeriod&&['annual','quarterly'].includes(b.dataset.secPeriod)){period=b.dataset.secPeriod;render();return}
-  if(b.dataset.openFinancials&&(ids.includes(b.dataset.openFinancials)||nonUS.includes(b.dataset.openFinancials))){secId=b.dataset.openFinancials;period=b.dataset.fiscalMode==='quarterly'?'quarterly':'annual';open('fundamentals');return}
+  if(b.dataset.secPeriod&&selectedProfile()&&['annual','quarterly'].includes(b.dataset.secPeriod)){st.periods[st.sec]=b.dataset.secPeriod;st.ch='';render();return}
   if(id==='sec-load')fetchSec(secId,true);
   if(id==='sec-csv'){if(nonUS.includes(secId)){const r=statement==='income'?fiscalRows(secId,period):[];csv(sym(secId)+'-'+period+'-'+statement+'.csv',[['Period','End','Currency','Revenue billions','Revenue scope','Operating income billions','Operating scope','Net income billions','Source'],...r.map(x=>[x[2],x[3],x[4],x[5],x[6],x[7],x[8],x[9],S[x[10]][1]])]);return}const r=secData[secId]?.[period]||[];csv(sym(secId)+'-'+period+'-'+statement+'.csv',[['Metric',...r.map(x=>x.end)],...(statement==='income'?income:statement==='balance'?balance:cash).map(([k,l])=>[l,...r.map(x=>x.fields[k])])])}
   if(id==='history-export')exportHistory();
@@ -281,6 +294,6 @@
  });
  setInterval(autoCycle,30000);
  if(autoSync)autoCycle();
- setInterval(()=>{if(st.sec==='fundamentals'&&!document.hidden)fetchSec(secId)},21600000);
+ setInterval(()=>{if(selectedProfile()&&ids.includes(selectedProfile())&&!document.hidden)fetchSec(selectedProfile())},21600000);
  const hash=location.hash.slice(1);if(sourcePages.has(hash))st.sec=hash;render();
 })();

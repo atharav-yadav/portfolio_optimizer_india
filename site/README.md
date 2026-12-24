@@ -40,7 +40,7 @@ Use Connect API to enter a free personal-use Finnhub key; it is kept only in pag
 - Run `npm test` for Worker, API mock and arithmetic tests. `npm run dev` builds and serves the Worker locally for development.
 
 ## Five-phase research suite
-- Financials: SEC EDGAR company facts and filings, annual and standalone quarters, ratios, Finnhub earnings calendar and surprises; observed valuation history begins when quotes become available.
+- Company profiles: Financial records, SEC EDGAR company facts and filings, annual and standalone quarters, ratios, company-specific Finnhub earnings calendar and surprises; observed valuation history begins when quotes become available. Open a company under AI Labs, Cloud & Compute or Memory; there is no separate Financials tab.
 - AI Intel: existing infrastructure/industry evidence and editable source-backed observations; model pricing is manual and requires a dated source. No paid feed.
 - Quant: hypothetical DCF scenarios, reverse DCF, sensitivity, return correlations, volatility and configurable screening ranks. Observed returns are not official closing-price series.
 - Analyst: local evidence retrieval, extractive transcript analysis, memo and daily brief generation, Markdown exports. No external LLM.
@@ -50,7 +50,7 @@ Use Connect API to enter a free personal-use Finnhub key; it is kept only in pag
 
 ## Cloud and memory expansion (18 Dec 2026)
 - Added Oracle Cloud (OCI), Google Cloud (Alphabet Class A) and Sharon AI, plus the Memory section: Micron, SK hynix, Samsung Electronics, Sandisk and Kioxia. New issuer snapshots preserve scope, reporting period, source and native currency.
-- Overview, Annual and Quarterly controls on company screens; Annual is full-year reported data or specifically labeled complete calendar-year sums, never quarterly revenue multiplied by four. Financials offers direct Annual/Quarterly buttons for free SEC facts. Company snapshots include native currencies; no implied currency conversion.
+- Overview, Annual and Quarterly controls on company screens; Annual is full-year reported data or specifically labeled complete calendar-year sums, never quarterly revenue multiplied by four. The selected company’s financial statements offer direct Annual/Quarterly buttons for free SEC facts and issuer-reported results where available. Company snapshots include native currencies; no implied currency conversion.
 - Finnhub coverage expanded to eleven tracked US equities (ORCL, GOOGL, SHAZ, MU, SNDK added). Quote update remains 60 seconds, fundamentals and earnings six hours. Initial cold start uses up to 45 Finnhub requests (11 quotes, 22 fundamentals, 12 earnings). Data coverage and availability depend on the free plan. Stock quotes for Oracle and Google Cloud represent listed parents, not separately tradeable cloud segments. Other exchanges have external quote and issuer links only.
 - Existing user workspace, cloud storage and recurring schedule are retained. Market tools, API quote list, chart symbols, filings/earnings and alert evaluation use the expanded US universe. Source data from existing profiles remains inherited.
 
