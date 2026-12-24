@@ -94,7 +94,8 @@ export default {async fetch(request,env={},ctx){
   return json(result);
  }
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405});
- const path=url.pathname==='/'?'/index.html':url.pathname;
+ if(url.pathname==='/simulator'||url.pathname==='/macro')return Response.redirect(url.origin+url.pathname+'/',302);
+ const path=url.pathname==='/'?'/index.html':url.pathname==='/simulator/'?'/simulator/index.html':url.pathname==='/macro/'?'/macro/index.html':url.pathname;
  const asset=assets[path];if(!asset)return new Response('Not found',{status:404});
- return new Response(request.method==='HEAD'?null:asset.text,{headers:{'Content-Type':asset.type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://www.tradingview-widget.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'"}});
+ return new Response(request.method==='HEAD'?null:asset.text,{headers:{'Content-Type':asset.type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src 'self' https://www.tradingview-widget.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'"}});
 }};

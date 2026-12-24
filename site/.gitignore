@@ -1,3 +1,7 @@
 .env
 .env.local
 dist/
+
+# Private locally supplied research snapshots
+web/macro/data/macro-data.json
+web/simulator/data/dataset.json

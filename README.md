@@ -1,6 +1,6 @@
 # Neo Research Desk 2.0
 
-**Current private-preview application source:** see [`site/`](site/README.md) for the full Worker-backed version with live quotes, portfolio tools, valuation, screeners, alerts, research, cloud/memory coverage and annual/quarterly financials. The original static files at this branch root remain intact; GitHub Pages deployment is unchanged.
+**Current application source:** see [`site/`](site/README.md) for the latest Worker-backed application, including the 12-model valuation workspace, Quant screen and integrated macro/shock modules. The two private research snapshots are excluded; the public build explains how authorized local copies can be supplied. The original static files at this branch root and GitHub Pages deployment are unchanged.
 Static, browser-based research dashboard for AI labs and cloud infrastructure. No API keys, server, account or paid service required. Open index.html from a static web server. On GitHub the HTML, CSS and JS are at the branch root.
 
 ## Modules

@@ -23,6 +23,8 @@
  const originalRender=render;
  const sourcePages=new Set(Object.keys(pageDefs));
  function open(section){st.sec=section;history.replaceState(null,'','#'+section);render()}
+ window.neoQuantFinancials=()=>Object.fromEntries(ids.map(id=>[id,{annual:secData[id]?.annual||[],error:secErrors[id]||null,busy:!!secBusy[id]}]));
+ window.neoQuantLoadGrowth=async()=>{for(const id of ids){await fetchSec(id);window.neoQuantRefresh?.()}};
  function filingLink(cik,accn){if(!cik||!/^\d{10}-\d{2}-\d{6}$/.test(accn||''))return '';const dir=accn.replace(/-/g,'');return 'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+dir+'/'+accn+'-index.html'}
  const income=[['revenue','Revenue'],['cost','Cost of revenue'],['gross','Gross profit'],['operating','Operating income'],['pretax','Pretax income'],['tax','Income taxes'],['net','Net income'],['eps','Diluted EPS ($)']];
  const balance=[['assets','Total assets'],['liabilities','Total liabilities'],['equity','Equity'],['cash','Cash equivalents'],['currentAssets','Current assets'],['currentLiabilities','Current liabilities'],['debt','Reported long-term debt*']];

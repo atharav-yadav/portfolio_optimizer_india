@@ -1,0 +1,1 @@
+(()=>{const a=document.querySelector('[data-return-desk]');if(a&&window.parent!==window){a.addEventListener('click',e=>{e.preventDefault();window.parent.postMessage({type:'neo-tool-return'},location.origin)})}})();
