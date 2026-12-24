@@ -1,0 +1,240 @@
+:root{--bg:#05080a;--panel:#0c1114;--panel2:#121a1f;--line:#223038;--fg:#dfe7ea;--muted:#8598a1;--amber:#ffab2e;--accent:#ffab2e;--accent-soft:#182026;--up:#2fd37a;--down:#ff5b5b;--blue:#58b7ff;--row-hover:#121a1f;--chart-grid:#223038;--header:#05080a;--selected-ink:#05080a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}.terminal{max-width:1920px;margin:auto}.mono,td.n,th.n,.big,.tk,.stat b,.tape,.snapshot-label span,.market-status,kbd,.quote-value,.metric-number{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}.masthead{height:68px;background:var(--header);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:24px;padding:0 26px}.brand{display:flex;align-items:center;gap:11px;color:var(--fg);text-decoration:none;min-width:208px}.brandmark{width:35px;height:35px;background:var(--accent);display:flex;align-items:center;justify-content:center;gap:3px;transform:skew(-9deg);border-radius:2px;padding:7px}.brandmark i{display:block;width:5px;background:#11151a;height:18px}.brandmark i:nth-child(2){height:25px}.brandmark i:nth-child(3){height:12px}.brand strong{font-size:24px;line-height:1;font-weight:700;letter-spacing:-1.8px;display:block}.brand-accent{color:var(--accent)}.brand small{font-size:10px;letter-spacing:2.2px;color:var(--muted);display:block;margin-top:4px}.searchbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);max-width:500px;flex:1;padding:0 11px;height:38px;min-width:140px}.searchbar #cmd{flex:1;background:none;border:0;min-width:0;padding:4px 0;font:14px "IBM Plex Sans",sans-serif}.search-icon{display:block;width:12px;height:12px;border:1.5px solid var(--muted);border-radius:50%;position:relative;flex:none}.search-icon:after{content:"";width:5px;height:1.5px;background:var(--muted);position:absolute;right:-4px;bottom:-2px;transform:rotate(45deg)}kbd{padding:1px 6px;border:1px solid var(--line);font-size:12px;color:var(--muted)}.market-status{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;white-space:nowrap}.market-status b{display:block;color:var(--fg);font-weight:500}.market-status i{height:7px;width:7px;border-radius:50%;background:var(--accent)}.theme-toggle{font-size:12px;white-space:nowrap;border:1px solid var(--line);background:var(--panel2);padding:7px 10px}.navigation{display:flex;align-items:center;background:var(--header);padding:0 26px;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}nav{display:flex;align-items:stretch;gap:2px;overflow-x:auto;min-width:0}nav button{border:0;border-bottom:2px solid transparent;padding:13px 15px;background:transparent;color:var(--muted);white-space:nowrap;font-weight:500;font-size:14px;letter-spacing:0;border-radius:0}nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-soft)}nav button:hover{color:var(--fg);background:var(--panel2)}.nav-label{font:11px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap}.market-tape{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--panel);padding:0 26px;min-width:0}.tape-label{display:grid;place-content:center;flex:none;font-size:10px;font-weight:600;letter-spacing:1px;line-height:1.3;padding:0 17px 0 0;color:var(--accent);border-right:1px solid var(--line)}.tape{display:flex;overflow-x:auto;flex:1;min-width:0}.tape button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 15px;min-width:164px;flex:1;border:0;border-right:1px solid var(--line);background:transparent;text-align:left;padding:9px 15px;border-radius:0;font-size:12px;white-space:nowrap}.tape button:hover{background:var(--panel2)}.tape button b{font-size:13px;color:var(--fg);font-weight:600}.tape button .m{font-size:11px}.tape button .up,.tape button .down{grid-column:2;grid-row:2}.tape button>span:nth-child(2){grid-column:2;grid-row:1;font-weight:500;color:var(--fg)}.main-shell{padding:24px 26px;max-width:1600px;margin:auto}.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:17px}.heading h2{font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-1.2px;margin:0}.heading p{color:var(--muted);font-size:14px;margin:5px 0 0}.snapshot-label{text-align:right;flex:none}.snapshot-label span{font-size:11px;color:var(--accent);letter-spacing:.5px;display:block}.snapshot-label small{color:var(--muted);font-size:12px}.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--panel);margin-bottom:2px}.overview .stat{border:0;border-right:1px solid var(--line);border-radius:0;padding:11px 16px}.overview .stat:last-child{border:0}.overview .stat span{font-size:12px}.overview .stat b{font-size:24px}.overview .stat span:last-child{font-size:11px;line-height:1.3}.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}#view{display:grid;gap:12px}.panel{min-width:0;border:1px solid var(--line);background:var(--panel)}.ph{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--panel2)}.ph h2{margin:0;font-size:14px;letter-spacing:.4px;font-weight:600}.pb{padding:15px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.board-panel .ph{padding:12px 12px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:middle;text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:500;white-space:nowrap;background:var(--panel2)}th button{border:0;background:none;padding:0;color:inherit;font:inherit}td.n,th.n{text-align:right;white-space:nowrap}td .sub{display:block;color:var(--muted);font:11.5px/1.35 "IBM Plex Sans",sans-serif;margin-top:3px}.tk{background:none;border:0;padding:0;font:600 14px "IBM Plex Mono",monospace;color:var(--fg);text-align:left}.board-panel tbody tr{cursor:pointer}.board-panel tbody tr:hover{background:var(--row-hover)}tr[aria-selected=true]{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}tr[aria-selected=true] .tk{color:var(--accent)}tbody tr:last-child td{border-bottom:0}.board-foot{font-size:11px;color:var(--muted);padding:9px 13px;border-top:1px solid var(--line)}.up{color:var(--up)}.down{color:var(--down)}.m{color:var(--muted)}.am{color:var(--accent)}a{color:var(--blue)}button,input,select,textarea{color:inherit;font:inherit;background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:3px}button{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.watch-btn{font-size:13px;font-weight:500;color:var(--accent);white-space:nowrap}.quote-top{padding:16px 17px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.quote-code{display:inline-flex;font:12px "IBM Plex Mono",monospace;color:var(--accent);align-items:center;gap:9px}.quote-code .tag{color:var(--muted)}.quote-top h2{margin:5px 0 5px;font-size:26px;letter-spacing:-.8px;font-weight:600;line-height:1.1}.quote-desc{font-size:13px;color:var(--muted)}.quote-price{padding:0 17px 13px;display:flex;gap:10px;align-items:end;flex-wrap:wrap}.quote-value{font-size:36px;letter-spacing:-1.8px;font-weight:600;line-height:1}.quote-price .context{font-size:12px;color:var(--muted)}.quote-price .change{font-size:15px;line-height:1.2}.quote-price .source{font-size:11px;color:var(--muted);line-height:1.4;margin-left:auto;text-align:right}.chart-shell{padding:0 14px 11px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 3px 8px}.chart-head h3{margin:0;font-size:14px}.chart-tabs{display:flex;gap:3px;flex-wrap:wrap}.chart-tabs button{font-size:11px;padding:5px 8px;border:1px solid var(--line);font-weight:500;background:transparent;color:var(--muted)}.chart-tabs button[aria-pressed=true]{color:var(--fg);background:var(--accent-soft);border-color:var(--accent)}.chart-note{font-size:11.5px;color:var(--muted);line-height:1.4;padding:7px 3px 0}.chart-graphic{min-height:160px}svg{display:block;width:100%;height:auto}svg text{font:11px "IBM Plex Mono",monospace;fill:var(--muted)}.quote-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel2)}.quote-metrics .stat{border:0;border-right:1px solid var(--line);padding:11px 13px}.quote-metrics .stat:nth-child(3n){border:0}.quote-metrics .stat b{font-size:18px;overflow-wrap:anywhere}.quote-metrics .stat span{font-size:11.5px;line-height:1.35}.quote-subhead{font-size:13px;margin:0 0 4px;color:var(--accent);font-weight:600;letter-spacing:.3px}.quote-details{padding:13px 16px;display:grid;gap:15px}.feed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.feed b{font-size:13px;text-align:right}.feed .m{font-size:11.5px}.tag{display:inline-block;font-size:10.5px;line-height:1.4;padding:2px 5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.tag.w{color:var(--accent);border-color:var(--accent)}.tiles,.result-grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.stat{background:var(--panel);padding:12px 13px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:23px;font-weight:500;display:block;margin:3px 0}.note{background:var(--accent-soft);border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px;color:var(--fg);font-size:13px}.seg,.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.fields label{display:grid;gap:6px;font-size:13px;color:var(--muted)}.fields input{width:100%;font:16px "IBM Plex Mono",monospace;padding:10px}.action{background:var(--accent);border-color:var(--accent);color:#131518;font-weight:600}.hb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 95px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.hb i{display:block;height:14px;background:var(--accent);min-width:2px}.hb b{text-align:right;font:500 13px "IBM Plex Mono",monospace}.hb .m{font-size:12px}.site-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.site{background:var(--panel2);border:1px solid var(--line);padding:13px}.site h3{font-size:16px;margin:7px 0 4px;font-weight:600}.site p{font-size:13px;margin:5px 0}.capacity{font:600 21px "IBM Plex Mono",monospace;color:var(--accent);margin:8px 0}.research-note{width:100%;min-height:150px;resize:vertical;padding:12px}.watch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.empty{padding:20px;color:var(--muted);text-align:center}.foot{border-top:1px solid var(--line);color:var(--muted);font-size:11px;padding:14px 0;display:flex;justify-content:space-between;gap:12px;margin-top:20px}.foot span:first-child{font-family:"IBM Plex Mono",monospace;letter-spacing:1px}ul{margin:0;padding-left:20px}
+@media(min-width:1080px){.cols{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}}
+@media(max-width:1079px){.market-status{display:none}.nav-label{display:none}.main-shell{padding:20px}.cols{grid-template-columns:minmax(0,1fr)}.masthead{gap:12px;padding:0 20px}.navigation,.market-tape{padding:0 20px}}
+@media(max-width:640px){.masthead{height:auto;min-height:60px;padding:12px;flex-wrap:wrap;gap:10px}.brand{min-width:0;flex:1}.brand strong{font-size:21px}.brandmark{width:30px;height:30px}.searchbar{order:3;flex-basis:100%;max-width:none}.navigation,.market-tape{padding:0 12px}nav button{padding:11px 10px;font-size:13px}.tape-label{font-size:9px;padding-right:7px}.tape button{min-width:147px;padding:8px 10px}.main-shell{padding:15px 10px}.heading h2{font-size:25px}.heading p{font-size:13px}.snapshot-label{display:none}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.overview .stat{padding:10px 12px;border-bottom:1px solid var(--line)}.overview .stat:nth-child(2){border-right:0}.overview .stat:nth-child(3),.overview .stat:nth-child(4){border-bottom:0}.overview .stat b{font-size:21px}.quote-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-metrics .stat:nth-child(3n){border-right:1px solid var(--line)}.quote-metrics .stat:nth-child(2n){border-right:0}.quote-top h2{font-size:23px}.quote-value{font-size:30px}.foot{flex-direction:column}.hb{grid-template-columns:110px 1fr 80px;gap:8px}.ph h2{font-size:13px}}
+
+
+/* Natural-flow two-column research layout. The browser owns vertical scrolling. */
+.research-column{display:flex;flex-direction:column;gap:12px;min-width:0}
+.research-column .panel{min-width:0}
+.research-evidence .pb{gap:0;padding:4px 14px 10px}
+.research-evidence .feed:last-child{border-bottom:0}
+.research-evidence .feed{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+.research-evidence .feed>div{min-width:0;overflow-wrap:anywhere}
+.research-evidence .feed>b{max-width:210px;white-space:normal;overflow-wrap:anywhere}
+.infrastructure-profile .feed{grid-template-columns:minmax(0,1fr) minmax(120px,40%);align-items:start;padding:11px 0}
+.infrastructure-profile .feed .mono{text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+.infrastructure-profile .feed .mono .tag{margin-top:4px;font-size:10px}
+.infrastructure-profile .feed .m{line-height:1.45}
+.research-evidence .ph{padding:11px 14px}
+.research-evidence .ph .m{font-size:12px}
+.supplemental-chart .chart-shell{padding:9px 13px 13px}
+.supplemental-chart .chart-head{border:0;padding-top:0}
+.supplemental-chart .chart-graphic{min-height:0}
+@media(min-width:1080px){
+ .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .terminal{max-width:none}.main-shell{max-width:1920px}
+}
+@media(max-width:1079px){
+ .research-column{display:contents}
+ .cols .board-panel{order:0}.cols #quote{order:1}
+ .cols .infrastructure-profile{order:2}.cols .source-profile{order:3}
+ .cols .supplemental-chart{display:none}
+}
+.sector-context .pb{padding-top:2px}
+.sector-context .hb{grid-template-columns:minmax(112px,1fr) minmax(0,1.6fr) 73px;gap:9px;padding:9px 0}
+.sector-context .hb .tk{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.sector-context .hb i{height:9px}
+@media(max-width:1079px){.sector-context{order:4;display:none}}
+
+/* Continuous, manually scrollable market ticker. */
+.tape{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:auto}
+.tape::-webkit-scrollbar{display:none}
+.tape-run{display:flex;flex:0 0 auto;min-width:max-content}
+.tape .tape-run button{flex:0 0 180px;width:180px;min-width:0}
+.tape button:focus-visible,.tape-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.tape .tape-unavailable,.tape .tape-no-quote{color:var(--muted,var(--fg));grid-column:2}
+.tape .tape-no-quote{grid-row:2}
+.tape-toggle{flex:none;align-self:stretch;min-width:40px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--accent);font-size:15px}
+.tape-toggle:hover{background:var(--panel2)}
+@media(max-width:640px){.tape .tape-run button{flex-basis:165px;width:165px}.tape-toggle{min-width:36px}}
+
+/* Restore the original Neo research desk terminal visual language.
+   The upgraded grid, features and layout stay intact. */
+.terminal{padding-inline:clamp(10px,1.3vw,22px)}
+.masthead{
+ height:auto;min-height:55px;padding:8px 0;gap:12px;
+ background:var(--bg);border-bottom:2px solid var(--amber);
+}
+.brand{min-width:0;flex:none;color:var(--amber)}
+.brand strong{
+ font:600 16px/1.35 "IBM Plex Mono",ui-monospace,monospace;
+ letter-spacing:.06em;text-transform:uppercase;white-space:nowrap
+}
+.searchbar{height:34px;max-width:none;background:var(--panel2);border-radius:2px}
+.searchbar #cmd{font-size:13px}
+.market-status{font:12px/1.35 "IBM Plex Sans",system-ui,sans-serif;gap:0}
+.market-status i{display:none}
+.market-status b{display:inline;font-weight:400;color:inherit}
+.theme-toggle{border-radius:2px;padding:6px 10px}
+.navigation{padding:8px 0;background:var(--bg);border-bottom:0;gap:8px}
+nav{gap:4px;align-items:center}
+nav button{
+ background:var(--panel2);color:var(--fg);border:1px solid var(--line);
+ border-radius:2px;padding:7px 10px;font-size:12px;
+ font-weight:600;letter-spacing:.05em;text-transform:uppercase
+}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{
+ background:var(--amber);border-color:var(--amber);color:var(--selected-ink)
+}
+nav button:hover{border-color:var(--amber);color:var(--fg)}
+.market-tape{padding:0 0 3px;background:var(--bg);border:0;gap:6px}
+.tape-label{border:1px solid var(--line);background:var(--panel);padding:0 10px;color:var(--amber)}
+.tape .tape-run button{
+ border:1px solid var(--line);border-radius:2px;
+ margin-right:6px;padding:7px 10px;background:var(--panel2)
+}
+.tape .tape-run button:hover{border-color:var(--amber)}
+.tape button b{color:var(--amber)}
+.tape-toggle{background:var(--panel2);border:1px solid var(--line);border-radius:2px}
+.main-shell{padding:13px 0 26px;max-width:none}
+.heading{margin-bottom:10px}
+.heading h2{font:600 23px/1.2 "IBM Plex Mono",ui-monospace,monospace;color:var(--amber);letter-spacing:.01em}
+.heading p{font-size:13px;margin-top:4px}
+#view,.cols,.research-column{gap:8px}
+.panel{border-radius:0}
+.ph,.board-panel .ph,.research-evidence .ph{padding:8px 10px;background:var(--panel2)}
+.ph h2{
+ font-size:13px;color:var(--amber);font-weight:600;
+ letter-spacing:.08em;text-transform:uppercase
+}
+.ph>.m{font-size:12px}
+.pb{padding:10px;gap:10px}
+.overview .stat{padding:10px 12px}
+.overview .stat b{font-size:21px}
+table{font-size:13px}
+th,td{padding:7px 8px}
+th{font-size:12px;text-transform:none;letter-spacing:0;background:var(--panel)}
+.tk{color:var(--amber);font-size:13px}
+tr[aria-selected=true]{background:var(--panel2)}
+button,input,select,textarea{border-radius:2px}
+th button,.tk{border:0}
+.quote-top{padding:12px 12px 10px}
+.quote-top h2{font-size:24px;letter-spacing:0}
+.quote-price{padding:0 12px 12px}
+.quote-value{font-size:32px;letter-spacing:-.6px}
+.chart-head h3{color:var(--amber);font-size:13px;letter-spacing:.045em;text-transform:uppercase}
+.chart-tabs button,.seg button{border-radius:2px;background:var(--panel2);color:var(--fg)}
+.chart-tabs button[aria-pressed=true],.seg button[aria-pressed=true]{
+ background:var(--amber);border-color:var(--amber);color:var(--selected-ink)
+}
+.quote-metrics .stat{padding:9px 10px}
+.quote-metrics .stat b{font-size:17px}
+.stat b{font-size:19px}
+.stat{padding:9px 10px}
+.note{padding:9px 10px}
+.research-evidence .pb{padding-inline:10px}
+@media(max-width:1079px){
+ .masthead{gap:10px}
+ .navigation,.market-tape{padding-inline:0}
+ .navigation nav{overflow-x:auto}
+ .main-shell{padding-inline:0}
+}
+@media(max-width:640px){
+ .masthead{padding-block:8px}
+ .brand{flex:1}
+ .brand strong{font-size:14px;white-space:normal}
+ .searchbar{flex-basis:100%;max-width:none}
+ .nav-label{display:none}
+ nav button{font-size:11px;padding:7px 9px}
+ .tape-label{padding-inline:6px}
+ .heading h2{font-size:20px}
+ .overview .stat b{font-size:19px}
+ .quote-top h2{font-size:22px}
+ .quote-value{font-size:29px}
+}
+
+/* Provider-hosted quotes are separate from the static historical research data. */
+[hidden]{display:none!important}
+.market-feed{border:1px solid var(--line);background:var(--panel);margin-bottom:6px;min-width:0}
+.feed-toolbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;gap:8px;flex-wrap:wrap;background:var(--panel2);border-bottom:1px solid var(--line)}
+.feed-toolbar strong{color:var(--amber);font:600 12px "IBM Plex Mono",monospace;margin-right:12px}
+.feed-status{color:var(--muted);font-size:12px}
+.feed-actions{display:flex;gap:6px;flex-wrap:wrap}
+.feed-actions button{font-size:12px;padding:4px 8px}
+.feed-frame-wrap{min-width:0}
+#market-feed-frame{width:100%;height:48px;display:block;border:0;background:var(--panel)}
+#feed-fallback{padding:8px 10px;margin:0;font-size:13px;color:var(--muted)}
+.feed-links{padding:4px 10px 6px;display:flex;gap:6px 20px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.feed-links a{text-decoration:none}
+.feed-links a:hover{text-decoration:underline}
+.current-quote-link{font-size:13px;padding:0 12px 10px}
+@media(max-width:640px){.feed-toolbar{align-items:flex-start}.feed-status{display:block;margin-top:3px}.feed-links{gap:4px}.feed-links span{width:100%}}
+
+.api-panel{margin-bottom:8px}.api-panel .pb{gap:10px}.api-setup p{margin:0 0 8px;font-size:13px;max-width:850px}.api-key-form{display:grid;gap:5px;max-width:520px}.api-key-form label{font-size:13px;color:var(--muted)}.api-key-row{display:flex;gap:6px}.api-key-row input{min-width:0;flex:1}.api-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.api-actions span{flex:1;min-width:220px;font-size:12px}.api-actions button{font-size:12px}.api-table{min-width:560px}.api-company-price{margin:0 12px 10px;border:1px solid var(--line);padding:8px 10px;background:var(--panel2);font-size:13px}.api-company-price b{font-size:24px;color:var(--fg);margin-right:8px}.api-company-price .m{font-size:12px}.api-company-price>div{margin:2px 0}
+
+/* Market tools extend the existing compact dark terminal. */
+.navigation nav{flex:1;flex-wrap:wrap;overflow:visible;row-gap:1px}
+.navigation .nav-label{display:none}
+#tabs button[data-tab="live"]{margin-left:8px;border-left:1px solid var(--line);padding-left:12px}
+.market-panel .pb{gap:14px;padding:14px}
+.market-panel .ph h2{font-size:14px;text-transform:uppercase;color:var(--amber)}
+.market-panel .m,.market-panel .note{font-size:13px;line-height:1.5}
+.market-panel .market-table{min-width:650px}
+.market-table th{font-size:12px}.market-table td{font-size:13px;vertical-align:middle}
+.market-table td .sub{font-size:12px;white-space:normal;max-width:210px;overflow-wrap:anywhere}
+.market-table tr:hover{background:var(--row-hover)}
+.market-table button:not(.tk){font-size:12px;padding:5px 8px;white-space:nowrap}
+.market-status-line{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;font-size:14px}
+.market-status-line button{font-size:13px;padding:5px 10px}
+.market-formhead,.market-actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.market-formhead{justify-content:space-between;margin-bottom:8px}
+.market-formhead label{display:grid;gap:5px;color:var(--muted);font-size:14px}
+.market-formhead select{min-width:170px}
+.market-panel form{display:grid;gap:13px}
+.market-panel .fields{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.market-panel .fields label{font-size:14px}
+.market-panel input:not([type=checkbox]),.market-panel select{min-width:0;width:100%}
+.market-panel input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px}
+.market-panel label.wide{grid-column:span 2}
+.market-panel .market-actions{align-items:center}
+.compare-checks,.checkline{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.compare-checks label,.checkline{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fg)}
+.market-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:12px}
+.market-kpis .stat b{font-size:clamp(16px,2vw,25px);overflow-wrap:anywhere}
+.market-panel .stat span{font-size:13px}
+.market-panel .stat b.up{color:var(--up)}.market-panel .stat b.down{color:var(--down)}
+.market-panel .comp-bars{max-width:1100px}
+.market-panel .hb{grid-template-columns:125px minmax(0,1fr) 105px}
+.market-panel .quote-subhead{margin-top:12px}
+.stock-chart-frame{display:block;width:100%;height:420px;border:1px solid var(--line);background:var(--panel2)}
+.neo-series{display:block;width:100%;max-width:1000px;margin:0 auto}
+.neo-series text{font-size:12px}
+.mini-valuation{display:flex;gap:12px;flex-wrap:wrap;margin:7px 0}
+.mini-valuation strong{color:var(--fg);font-family:"IBM Plex Mono",monospace}
+.api-company-price button{font-size:12px;padding:4px 8px}
+.neo-alert-toast{position:fixed;z-index:50;bottom:20px;right:20px;max-width:min(440px,calc(100vw - 40px));background:var(--panel2);color:var(--fg);border:1px solid var(--amber);border-left:4px solid var(--amber);padding:14px;box-shadow:0 5px 24px #0008;font-size:14px;cursor:pointer;text-align:left}
+@media(max-width:750px){.navigation nav{flex-wrap:nowrap;overflow-x:auto}.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.market-panel .fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.market-panel label.wide{grid-column:1/-1}.stock-chart-frame{height:340px}.market-panel .pb{padding:10px}.market-panel .hb{grid-template-columns:70px minmax(0,1fr) 85px}}
+
+/* Research suite, matching the existing dark research terminal. */
+.nav-label{display:none!important}#tabs{flex-wrap:wrap;gap:4px;padding-block:4px}
+#tabs button{padding:7px 10px;white-space:nowrap}
+#tabs button[data-tab="fundamentals"]{border-left:2px solid var(--amber);margin-left:4px}
+.research-suite-table{min-width:650px;font-size:14px}
+.research-suite-table td{white-space:normal}.research-suite-table td.n{white-space:normal;text-align:right;min-width:75px}.research-suite-table .sub{font-size:12px;max-width:240px}
+.research-suite-table th{font-size:12px}.research-suite-table td button{font-size:12px;padding:4px 7px}
+.research-label,.two-fields label{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.two-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two-fields textarea,.analyst-output{width:100%;min-height:200px;resize:vertical;line-height:1.5;padding:12px;font-size:14px}
+.analyst-output{min-height:420px;font-family:"IBM Plex Mono",monospace}
+@media(max-width:700px){#tabs{flex-wrap:nowrap;overflow-x:auto}.two-fields{grid-template-columns:1fr}.research-suite-table{min-width:585px}}
+
+/* Actual annual and quarterly reporting controls; same terminal theme. */
+.board-period,.profile-period,.memory-filter{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.profile-period{border-top:1px solid var(--line);margin-top:6px}
+.period-switch{display:inline-flex;flex-wrap:wrap;gap:4px}
+.period-switch button{font-size:.78rem;min-height:32px;padding:5px 10px;white-space:nowrap}
+.period-switch button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
+.period-control{display:grid;gap:4px;align-content:end}
+.profile-products{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 8px}
+.memory-filter label{display:flex;align-items:center;gap:8px;font-size:.8rem}
+.memory-filter select{max-width:100%;min-height:32px}
+.period-financial .ph{border-top:1px solid var(--line)}
+.period-financial .pb{padding:10px 12px}
+.period-table{min-width:420px}
+.period-table td{vertical-align:top;text-wrap:wrap}
+.period-financial .chart-note{margin-top:10px}
+.period-financial .action{margin-top:9px}
+.period-financial .m{margin-top:7px}
+@media(max-width:600px){.board-period,.profile-period,.memory-filter{align-items:start;flex-direction:column}}

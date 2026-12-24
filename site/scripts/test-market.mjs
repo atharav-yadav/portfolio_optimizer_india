@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import '../web/market-math.js';
+const math=globalThis.NeoMath;
+const result=math.valuation(50,{sharesM:200,eps:2,salesPerShare:10,bookPerShare:5,fcfPerShare:1,netDebtM:1000,ebitdaM:500});
+assert.deepEqual(result,{marketCap:10000,pe:25,ps:5,pb:10,pfcf:50,enterpriseValue:11000,evEbitda:22});
+assert.equal(math.valuation(50,{eps:-2}).pe,null);
+assert.equal(math.valuation(null,{sharesM:100}).marketCap,null);
+assert.equal(math.valuation(50,{sharesM:0}).marketCap,null);
+const pos=[{id:'a',qty:10,cost:20},{id:'b',qty:2,cost:100}];
+const p=math.portfolio(pos,{a:{price:25,previousClose:24,time:100},b:{price:110,previousClose:100,time:100}});
+assert.equal(p.value,470);assert.equal(p.cost,400);assert.equal(p.pl,70);assert.equal(p.returnPct,17.5);assert.equal(p.day,30);
+assert.equal(math.portfolio(pos,{a:{price:25}}).value,null);
+assert.equal(math.portfolio([],{}).value,null);
+assert.equal(math.alertMet('above',100,100),true);
+assert.equal(math.alertMet('below',100,100),true);
+assert.equal(math.alertMet('below',100,101),false);
+assert.equal(math.alertMet('above',100,null),false);
+console.log('Valuation, portfolio and alert arithmetic tests passed.');

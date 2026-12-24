@@ -1,4 +1,6 @@
 # Neo Research Desk 2.0
+
+**Current private-preview application source:** see [`site/`](site/README.md) for the full Worker-backed version with live quotes, portfolio tools, valuation, screeners, alerts, research, cloud/memory coverage and annual/quarterly financials. The original static files at this branch root remain intact; GitHub Pages deployment is unchanged.
 Static, browser-based research dashboard for AI labs and cloud infrastructure. No API keys, server, account or paid service required. Open index.html from a static web server. On GitHub the HTML, CSS and JS are at the branch root.
 
 ## Modules
@@ -19,3 +21,4 @@ Data is inherited from the original 16 Dec 2026 snapshot, not independently veri
 - app.js: rendering, filters, DCF and local workspace
 
 Original deployment: gh-pages. Original snapshot backup: backup/gh-pages-2026-12-18. Upgrade: neo-research-desk-v2. Do not merge or change deployment without owner approval.
+
