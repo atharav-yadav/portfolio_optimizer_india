@@ -1,4 +1,4 @@
-/* Market tools use the same authenticated Finnhub quote feed. No key is stored here. */
+/* Market tools use explicitly dated, manually recorded prices and fundamentals. */
 (()=>{
  const defs=MARKET_DEFS;
  const ids=defs.map(x=>x[0]),validId=id=>ids.includes(id),sym=id=>defs.find(d=>d[0]===id)?.[1]||id;
@@ -14,60 +14,56 @@
  const mkid=()=>crypto.randomUUID();
  const arr=(key)=>{const x=saved(key,[]);return Array.isArray(x)?x:[]};
  const obj=(key)=>{const x=saved(key,{});return x&&typeof x==='object'&&!Array.isArray(x)?x:{}};
- let fund={},fundAt=0,fundStatus='Connect API to load company fundamentals',quoteAt=0,quoteStatus='Connect API for raw quotes';
  let manual=obj('manual-fundamentals'),historyData=obj('price-history'),positions=arr('portfolio-positions').filter(x=>x&&validId(x.id)&&positive(x.qty)&&positive(x.cost)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key)),portfolioHistory=arr('portfolio-history'),alerts=arr('price-alerts').filter(x=>x&&validId(x.id)&&positive(x.target)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key)),alertLog=arr('price-alert-log');
  let storageWarning='',chartId='coreweave',chartRange='all',editId='coreweave',compareIds=[...ids],compMetric='marketCap',screenSort='marketCap',sortDir=-1,screenQuery='',screenChange='',screenMinCap='',screenMaxPE='',screenMaxPS='',screenHideMissing=false;
- const pages={live:['Live Valuation','Current quote × reported shares, trailing valuation multiples and peer comparisons.'],charts:['Stock Charts','Historical chart from TradingView and recorded Finnhub quote observations.'],portfolio:['Portfolio','Track your own long holdings and mark-to-market performance.'],screener:['Stock Screener','Filter the eleven tracked US equities using current quotes and calculated metrics.'],alerts:['Price Alerts','Set target prices; monitor when the desk receives quotes.']};
+ const pages={live:['Market inputs','Recorded price × reported shares, trailing valuation multiples and peer comparisons.'],charts:['Stock Charts','TradingView charts and locally recorded price observations.'],portfolio:['Portfolio','Track your own long holdings and mark-to-market performance.'],screener:['Stock Screener','Filter the eleven tracked US equities using recorded prices and calculated metrics.'],alerts:['Price Alerts','Set target prices; check thresholds when you record a price.']};
  const isMarket=()=>Object.hasOwn(pages,st.sec);
- Object.entries(pages).forEach(([k,v])=>{TABS.push([k,({live:'Live Valuation',charts:'Charts',portfolio:'Portfolio',screener:'Screener',alerts:'Alerts'})[k]]);titles[k]=v});
+ Object.entries(pages).forEach(([k,v])=>{TABS.push([k,({live:'Market inputs',charts:'Charts',portfolio:'Portfolio',screener:'Screener',alerts:'Alerts'})[k]]);titles[k]=v});
  const save=(k,v)=>{if(!persist(k,v)){storageWarning='Browser storage unavailable. Changes are in memory only.';return false}return true};
  const sel=(selected)=>defs.map(([id,s,n])=>'<option value="'+id+'" '+(selected===id?'selected':'')+'>'+s+' · '+n+'</option>').join('');
  const panel=(title,body,side='')=>'<section class="panel market-panel"><div class="ph"><h2>'+title+'</h2>'+side+'</div><div class="pb">'+body+'</div></section>';
  const empty=msg=>'<div class="empty">'+msg+'</div>';
  const stat=(label,value,meta='',cls='')=>'<div class="stat"><span>'+label+'</span><b class="'+cls+'">'+value+'</b><span>'+meta+'</span></div>';
  const rowtable=(heads,rows)=>'<div class="scroll"><table class="market-table"><thead><tr>'+heads.map((h,i)=>'<th'+(i?' class="n"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
- const status=()=>'<div class="market-status-line"><span class="'+(Object.keys(providerQuotes).length?'up':'m')+'">'+esc(quoteStatus)+'</span><span class="m">'+(quoteAt?'Fetched '+esc(datetime(quoteAt))+' · ':'')+'Provider time shown on quotes; may be last close or delayed.</span>'+(Object.keys(providerQuotes).length?'':'<button type="button" data-open-api>Connect API</button>')+'</div>'+(storageWarning?'<div class="note">'+esc(storageWarning)+'</div>':'');
- const sourceLabel=(id,k)=>{
-  if(finite(manual[id]?.fields?.[k]))return 'Manual · '+(manual[id].asOf||'date missing');
-  if(finite(fund[id]?.[k]))return 'Finnhub · fetched '+dateonly(fundAt);
-  return 'Unavailable';
- };
- const fieldsFor=id=>Object.assign({},fund[id]||{},manual[id]?.fields||{});
- const valueFor=id=>math.valuation(apiQuote(id)?.price,fieldsFor(id));
- window.neoMarketView=()=>({fundAt,fields:Object.fromEntries(ids.map(id=>[id,fieldsFor(id)])),values:Object.fromEntries(ids.map(id=>[id,valueFor(id)])),positions:positions.map(x=>({...x}))});
- window.neoReloadMarketLocal=()=>{manual=obj('manual-fundamentals');historyData=obj('price-history');positions=arr('portfolio-positions').filter(x=>x&&validId(x.id)&&positive(x.qty)&&positive(x.cost)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key));portfolioHistory=arr('portfolio-history');alerts=arr('price-alerts').filter(x=>x&&validId(x.id)&&positive(x.target)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key));alertLog=arr('price-alert-log');};
+ const status=()=>'<div class="market-status-line"><span class="'+(Object.keys(recordedQuotes).length?'up':'m')+'">'+Object.keys(recordedQuotes).length+' / '+defs.length+' manually priced</span><span class="m">Dated manual prices and source-backed financial inputs; not live market data.</span><button type="button" data-open-inputs>Record prices / inputs</button></div>'+(storageWarning?'<div class="note">'+esc(storageWarning)+'</div>':'');
+ const sourceLabel=(id,k)=>finite(manual[id]?.fields?.[k])?'Manual · '+(manual[id].asOf||'date missing'):'Unavailable';
+ const fieldsFor=id=>Object.assign({},manual[id]?.fields||{});
+ const valueFor=id=>math.valuation(recordedQuote(id)?.price,fieldsFor(id));
+ window.neoMarketView=()=>({fields:Object.fromEntries(ids.map(id=>[id,fieldsFor(id)])),values:Object.fromEntries(ids.map(id=>[id,valueFor(id)])),positions:positions.map(x=>({...x}))});
+ window.neoReloadMarketLocal=()=>{manual=obj('manual-fundamentals');historyData=obj('price-history');positions=arr('portfolio-positions').filter(x=>x&&validId(x.id)&&positive(x.qty)&&positive(x.cost)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key));portfolioHistory=arr('portfolio-history');alerts=arr('price-alerts').filter(x=>x&&validId(x.id)&&positive(x.target)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key));alertLog=arr('price-alert-log');reloadPrices();};
  const codeButton=id=>'<button class="tk" data-co="'+id+'">'+esc(sym(id))+'</button>';
  const mkCell=(val,sub='')=>'<td class="n">'+val+(sub?'<span class="sub">'+esc(sub)+'</span>':'')+'</td>';
  const fieldDefs=[['sharesM','Shares outstanding (millions)',true],['eps','Diluted EPS TTM ($/share)',false],['salesPerShare','Revenue TTM ($/share)',true],['bookPerShare','Book value, latest quarter ($/share)',false],['fcfPerShare','FCF TTM ($/share)',false],['netDebtM','Net debt ($M; debt minus cash)',false],['ebitdaM','EBITDA TTM ($M)',false]];
  const valuationCols=[['marketCap','Market cap',capfmt],['pe','P/E',mult],['ps','P/S',mult],['pb','P/B',mult],['pfcf','P/FCF',mult],['evEbitda','EV/EBITDA',mult]];
  function fundEditor(){
-  const x=manual[editId]||{},f=x.fields||{};
-  return '<form method="post" id="fund-form"><div class="market-formhead"><label>Company<select id="fund-id">'+sel(editId)+'</select></label><span class="m">Optional overrides for unavailable or independently verified data. Leave blanks to use Finnhub.</span></div><div class="fields">'+fieldDefs.map(([k,l,pos])=>'<label>'+l+'<input name="'+k+'" type="number" step="any" '+(pos?'min="0.000001"':'')+' placeholder="'+esc(finite(fund[editId]?.[k])?fmt(fund[editId][k],4)+' (API)':'Not available')+'" value="'+(finite(f[k])?f[k]:'')+'"></label>').join('')+'<label>Reporting / as-of date<input name="asOf" type="date" max="'+new Date().toISOString().slice(0,10)+'" value="'+esc(x.asOf||'')+'"></label><label class="wide">Source (filing / report / URL)<input name="source" maxlength="300" value="'+esc(x.source||'')+'" placeholder="e.g. latest 10-Q, outstanding share count"></label></div><div class="market-actions"><button class="action" type="submit">Save overrides</button><button type="button" data-clear-fund>Clear overrides</button><span id="fund-message" class="m" role="status"></span></div></form>';
+  const x=manual[editId]||{},f=x.fields||{},q=x.quote||{},today=new Date().toISOString().slice(0,10);
+  return '<form method="post" id="fund-form"><div class="market-formhead"><label>Company<select id="fund-id">'+sel(editId)+'</select></label><span class="m">Use a verified closing price and dated financial inputs. Blank fields remain unavailable.</span></div><h3 class="quote-subhead">Recorded price (USD)</h3><div class="fields"><label>Closing price ($)<input name="price" type="number" min="0.000001" step="any" value="'+(positive(q.price)?q.price:'')+'"></label><label>Price date<input name="quoteDate" type="date" max="'+today+'" value="'+esc(q.date||'')+'"></label><label>Previous close ($) · optional<input name="previousClose" type="number" min="0.000001" step="any" value="'+(positive(q.previousClose)?q.previousClose:'')+'"></label><label class="wide">Price source<input name="quoteSource" maxlength="300" value="'+esc(q.source||'')+'" placeholder="e.g. exchange closing price or TradingView"></label></div><h3 class="quote-subhead">Financial inputs</h3><div class="fields">'+fieldDefs.map(([k,l,pos])=>'<label>'+l+'<input name="'+k+'" type="number" step="any" '+(pos?'min="0.000001"':'')+' placeholder="Not available" value="'+(finite(f[k])?f[k]:'')+'"></label>').join('')+'<label>Reporting / as-of date<input name="asOf" type="date" max="'+today+'" value="'+esc(x.asOf||'')+'"></label><label class="wide">Source (filing / report / URL)<input name="source" maxlength="300" value="'+esc(x.source||'')+'" placeholder="e.g. latest 10-Q, outstanding share count"></label></div><div class="market-actions"><button class="action" type="submit">Save inputs</button><button type="button" data-clear-fund>Clear inputs</button><span id="fund-message" class="m" role="status"></span></div></form>';
  }
+
  function valuationTable(){
   return rowtable(['Company','Quote','Shares (M)','Market cap','P/E','P/S','P/B','P/FCF','EV/EBITDA','Inputs'],defs.map(([id,s,name])=>{
-   const q=apiQuote(id),f=fieldsFor(id),v=valueFor(id),manualCount=Object.keys(manual[id]?.fields||{}).length,apiCount=fieldDefs.filter(([k])=>finite(fund[id]?.[k])).length;
-   return '<tr><td>'+codeButton(id)+'<span class="sub">'+name+'</span></td>'+mkCell(usd(q?.price),q?quoteTime(q.time):'No API quote')+mkCell(fmt(f.sharesM,2),sourceLabel(id,'sharesM'))+valuationCols.map(([k,l,format])=>mkCell(format(v[k]))).join('')+'<td class="n"><button data-edit-fund="'+id+'" type="button">'+(manualCount?'Edit '+manualCount+' override(s)':apiCount?'Inspect inputs':'Add inputs')+'</button><span class="sub">'+esc(apiCount+' API field(s)'+(manualCount?' · '+manualCount+' manual':''))+'</span></td></tr>';
+   const q=recordedQuote(id),f=fieldsFor(id),v=valueFor(id),manualCount=Object.keys(manual[id]?.fields||{}).length;
+   return '<tr><td>'+codeButton(id)+'<span class="sub">'+name+'</span></td>'+mkCell(usd(q?.price),q?quoteTime(q.time)+' · manual':'No recorded price')+mkCell(fmt(f.sharesM,2),sourceLabel(id,'sharesM'))+valuationCols.map(([k,l,format])=>mkCell(format(v[k]))).join('')+'<td class="n"><button data-edit-fund="'+id+'" type="button">'+(manualCount||q?'Edit inputs':'Add inputs')+'</button><span class="sub">'+esc(manualCount+' financial field(s)')+'</span></td></tr>';
   }));
  }
  function comparison(){
   const metric=valuationCols.find(c=>c[0]===compMetric)||valuationCols[0];
   const data=defs.filter(d=>compareIds.includes(d[0])).map(d=>({id:d[0],value:valueFor(d[0])[metric[0]]})).filter(d=>positive(d.value)).sort((a,b)=>b.value-a.value),max=data[0]?.value||1;
   const missing=defs.filter(d=>compareIds.includes(d[0])&&!data.some(x=>x.id===d[0]));
-  return '<div class="comp-bars">'+(data.map(r=>'<div class="hb"><span>'+codeButton(r.id)+'</span><span><i style="width:'+r.value/max*100+'%"></i></span><b>'+metric[2](r.value)+'</b></div>').join('')||empty('No comparable positive values yet. Connect API and supply missing inputs.'))+'</div>'+(missing.length?'<div class="m">Unavailable: '+missing.map(d=>d[1]).join(', ')+'</div>':'')+'<div class="m">Same metric, same units. Reporting periods and business models may still differ.</div>';
+  return '<div class="comp-bars">'+(data.map(r=>'<div class="hb"><span>'+codeButton(r.id)+'</span><span><i style="width:'+r.value/max*100+'%"></i></span><b>'+metric[2](r.value)+'</b></div>').join('')||empty('No comparable positive values yet. Record prices and financial inputs.'))+'</div>'+(missing.length?'<div class="m">Unavailable: '+missing.map(d=>d[1]).join(', ')+'</div>':'')+'<div class="m">Same metric, same units. Reporting periods and business models may still differ.</div>';
  }
  function live(){
-  return panel('Live market capitalization & valuation multiples','<div id="neo-market-status">'+status()+'</div><div id="fund-status" class="m">'+esc(fundStatus)+'</div><div id="neo-val-table">'+valuationTable()+'</div><div class="note">Market cap = current quote × shares outstanding. P/E, P/S, P/B and P/FCF = quote ÷ corresponding per-share fundamentals. EV/EBITDA = (market cap + net debt) ÷ TTM EBITDA; provide net debt and EBITDA manually. Negative/zero denominators and missing data are excluded. Per-share API fundamentals require USD reporting currency. Shares and per-share figures may be stale or on different share bases.</div>')+
-   panel('Live valuation comparison','<div class="market-formhead"><label>Metric<select id="compare-metric">'+valuationCols.map(([k,l])=>'<option value="'+k+'" '+(compMetric===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label><div class="compare-checks">'+defs.map(([id,s])=>'<label><input type="checkbox" data-compare-id="'+id+'" '+(compareIds.includes(id)?'checked':'')+'> '+s+'</label>').join('')+'</div></div><div id="neo-live-compare">'+comparison()+'</div>')+
+  return panel('Recorded market capitalization & valuation multiples','<div id="neo-market-status">'+status()+'</div><div id="neo-val-table">'+valuationTable()+'</div><div class="note">Market cap = recorded price × shares outstanding. P/E, P/S, P/B and P/FCF = quote ÷ corresponding per-share fundamentals. EV/EBITDA = (market cap + net debt) ÷ TTM EBITDA; provide net debt and EBITDA manually. Negative/zero denominators and missing data are excluded. Enter USD per-share fundamentals only. Shares and per-share figures may be stale or on different share bases.</div>')+
+   panel('Valuation comparison','<div class="market-formhead"><label>Metric<select id="compare-metric">'+valuationCols.map(([k,l])=>'<option value="'+k+'" '+(compMetric===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label><div class="compare-checks">'+defs.map(([id,s])=>'<label><input type="checkbox" data-compare-id="'+id+'" '+(compareIds.includes(id)?'checked':'')+'> '+s+'</label>').join('')+'</div></div><div id="neo-live-compare">'+comparison()+'</div>')+
    panel('Fundamental inputs and sources','<div id="fund-editor">'+fundEditor()+'</div><div id="fund-detail">'+fundDetail()+'</div>');
  }
  function fundDetail(){
   const f=fieldsFor(editId);
-  return rowtable(['Input','Value','Source'],fieldDefs.map(([k,l])=>'<tr><td>'+l+'</td>'+mkCell(fmt(f[k],4))+mkCell(esc(sourceLabel(editId,k)),finite(manual[editId]?.fields?.[k])?manual[editId].source:'')+'</tr>'))+'<div class="m">'+esc([fund[editId]?.profileError,fund[editId]?.metricError].filter(Boolean).join(' · '))+'</div>';
+  return rowtable(['Input','Value','Source'],fieldDefs.map(([k,l])=>'<tr><td>'+l+'</td>'+mkCell(fmt(f[k],4))+mkCell(esc(sourceLabel(editId,k)),finite(manual[editId]?.fields?.[k])?manual[editId].source:'')+'</tr>'));
  }
  function seriesChart(data,fmtY){
   data=data.filter(p=>finite(p.t)&&finite(p.v)).sort((a,b)=>a.t-b.t);
-  if(data.length<2)return empty(data.length===1?'One observation saved. A second distinct quote time is needed to draw a line.':'No observations yet. Connect API to begin recording quotes.');
+  if(data.length<2)return empty(data.length===1?'One observation saved. A second distinct quote time is needed to draw a line.':'No price observations yet. Enter a dated price to start recording.');
   const W=760,H=250,L=12,R=100,T=20,B=38, min=Math.min(...data.map(p=>p.v)),max=Math.max(...data.map(p=>p.v)),pad=(max-min)*.12||Math.max(Math.abs(max)*.02,1),lo=min-pad,hi=max+pad,span=data.at(-1).t-data[0].t||1;
   const xx=t=>L+(W-L-R)*(t-data[0].t)/span, yy=v=>T+(H-T-B)*(hi-v)/(hi-lo);
   const path=data.map(p=>xx(p.t).toFixed(2)+','+yy(p.v).toFixed(2)).join(' ');
@@ -80,20 +76,21 @@
   let points=Array.isArray(historyData[chartId])?historyData[chartId]:[];
   const until=points.at(-1)?.t||Date.now();
   if(chartRange!=='all')points=points.filter(p=>p.t>=until-Number(chartRange)*86400000);
-  return seriesChart(points,usd)+'<div class="m">'+points.length+' unique provider quote times · locally recorded, not full historical candles</div>'+(points.length?rowtable(['Quote time','Price'],points.slice(-5).reverse().map(p=>'<tr><td>'+esc(datetime(p.t))+'</td>'+mkCell(usd(p.v))+'</tr>')):'');
+  return seriesChart(points,usd)+'<div class="m">'+points.length+' unique recorded price dates · locally recorded, not full historical candles</div>'+(points.length?rowtable(['Quote time','Price'],points.slice(-5).reverse().map(p=>'<tr><td>'+esc(datetime(p.t))+'</td>'+mkCell(usd(p.v))+'</tr>')):'');
  }
  function chartWidget(){
   const ticker=sym(chartId),config={symbols:[[ticker,(defs.find(d=>d[0]===chartId)?.[3]||'NASDAQ')+':'+ticker+'|1D']],dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],colorTheme:'dark',locale:'en',chartType:'area',autosize:true,width:'100%',height:'100%',showVolume:true,hideMarketStatus:false,isTransparent:false};
   const url='https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=en#'+encodeURIComponent(JSON.stringify(config));
-  return '<iframe class="stock-chart-frame" title="'+ticker+' historical stock chart by TradingView" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="'+esc(url)+'"></iframe><div class="market-formhead"><span class="m">TradingView chart · exchange-delayed or last close; separate from Finnhub.</span><a target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/NASDAQ-'+ticker+'/">Open full '+ticker+' chart</a></div>';
+  return '<iframe class="stock-chart-frame" title="'+ticker+' historical stock chart by TradingView" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="'+esc(url)+'"></iframe><div class="market-formhead"><span class="m">TradingView chart · exchange-delayed or last close; displayed separately from recorded inputs.</span><a target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/NASDAQ-'+ticker+'/">Open full '+ticker+' chart</a></div>';
  }
- function chartSummary(){const q=apiQuote(chartId);return '<div class="result-grid">'+stat('Latest API quote',usd(q?.price),q?quoteTime(q.time):'Connect API')+stat('Day change',signed(q?.changePercent),'vs. previous close',color(q?.changePercent))+stat('Open / high / low',[q?.open,q?.high,q?.low].map(v=>positive(v)?usd(v):'—').join(' / '),'Provider quote')+'</div>'}
- function chartsPage(){return panel('Stock price charts','<div id="neo-market-status">'+status()+'</div><div class="market-formhead"><label>Stock<select id="chart-id">'+sel(chartId)+'</select></label></div><div id="neo-chart-summary">'+chartSummary()+'</div><div id="neo-chart-widget">'+chartWidget()+'</div>')+panel('Finnhub recorded price history','<div class="market-formhead"><label>Range<select id="chart-range">'+[['all','All recorded'],['1','Latest day'],['7','Latest 7 days'],['30','Latest 30 days']].map(([k,l])=>'<option value="'+k+'" '+(chartRange===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div><div id="neo-chart-observed">'+chartObserved()+'</div>')}
+ function chartSummary(){const q=recordedQuote(chartId);return '<div class="result-grid">'+stat('Recorded closing price',usd(q?.price),q?quoteTime(q.time):'Enter a price')+stat('Day change',signed(q?.changePercent),'vs. entered previous close',color(q?.changePercent))+stat('Previous close',usd(q?.previousClose),'Manual input')+'</div>'}
+
+ function chartsPage(){return panel('Stock price charts','<div id="neo-market-status">'+status()+'</div><div class="market-formhead"><label>Stock<select id="chart-id">'+sel(chartId)+'</select></label></div><div id="neo-chart-summary">'+chartSummary()+'</div><div id="neo-chart-widget">'+chartWidget()+'</div>')+panel('Recorded price history','<div class="market-formhead"><label>Range<select id="chart-range">'+[['all','All recorded'],['1','Latest day'],['7','Latest 7 days'],['30','Latest 30 days']].map(([k,l])=>'<option value="'+k+'" '+(chartRange===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div><div id="neo-chart-observed">'+chartObserved()+'</div>')}
  function portfolioOutput(){
-  const p=math.portfolio(positions,providerQuotes);
+  const p=math.portfolio(positions,recordedQuotes);
   const summary='<div class="market-kpis">'+stat('Total cost basis',usd(p.cost),'USD · entered purchases')+stat('Market value',usd(p.value),p.complete?'All positions priced':p.priced+' / '+positions.length+' priced')+stat('Unrealized P/L',usd(p.pl),signed(p.returnPct),color(p.pl))+stat('Day P/L',usd(p.day),'vs. previous close',color(p.day))+'</div>';
   const rows=p.rows.map(r=>'<tr><td>'+codeButton(r.id)+'</td>'+mkCell(fmt(r.qty,4))+mkCell(usd(r.cost))+mkCell(usd(r.price),r.time?quoteTime(r.time):'No quote')+mkCell(usd(r.market))+mkCell('<span class="'+color(r.pl)+'">'+usd(r.pl)+'</span>')+mkCell('<span class="'+color(r.returnPct)+'">'+signed(r.returnPct)+'</span>')+mkCell(usd(r.dayPL))+'<td class="n"><button data-position-edit="'+r.key+'">Edit</button> <button data-position-remove="'+r.key+'">Remove</button></td></tr>');
-  const alloc=p.complete&&p.value>0?'<div class="allocation">'+p.rows.map(r=>'<div class="hb"><span>'+sym(r.id)+'</span><span><i style="width:'+r.market/p.value*100+'%"></i></span><b>'+fmt(r.market/p.value*100,1)+'%</b></div>').join('')+'</div>':empty('Add holdings and connect quotes to see allocation.');
+  const alloc=p.complete&&p.value>0?'<div class="allocation">'+p.rows.map(r=>'<div class="hb"><span>'+sym(r.id)+'</span><span><i style="width:'+r.market/p.value*100+'%"></i></span><b>'+fmt(r.market/p.value*100,1)+'%</b></div>').join('')+'</div>':empty('Add holdings and record prices to see allocation.');
   return summary+(positions.length?rowtable(['Stock','Shares','Avg. cost','Quote','Value','Unrealized P/L','Return','Day P/L','Actions'],rows):empty('No holdings. Add your first position using the form.'))+'<h3 class="quote-subhead">Portfolio allocation by holding</h3>'+alloc;
  }
  function portfolioChart(){return seriesChart(portfolioHistory,usd)+'<div class="m">Recorded mark-to-market value with the current holdings; resets when holdings change. No deposits, dividends, trading fees, realized P/L or time-weighted return modeled.</div>'}
@@ -102,27 +99,27 @@
   const q=screenQuery.trim().toLowerCase();
   const min=screenMinCap===''?null:Number(screenMinCap)*1000,pe=screenMaxPE===''?null:Number(screenMaxPE),ps=screenMaxPS===''?null:Number(screenMaxPS);
   if([min,pe,ps].some(n=>n!==null&&(!finite(n)||n<0)))return empty('Enter non-negative numeric filter values.');
-  const rows=defs.map(([id,s,n])=>({id,s,n,q:apiQuote(id),...valueFor(id)})).filter(r=>(!q||(r.n+' '+r.s).toLowerCase().includes(q))&&(!screenHideMissing||!!r.q)&&(!screenChange||(finite(r.q?.changePercent)&&(screenChange==='up'?r.q.changePercent>0:r.q.changePercent<0)))&&(min===null||(finite(r.marketCap)&&r.marketCap>=min))&&(pe===null||(finite(r.pe)&&r.pe<=pe))&&(ps===null||(finite(r.ps)&&r.ps<=ps)));
+  const rows=defs.map(([id,s,n])=>({id,s,n,q:recordedQuote(id),...valueFor(id)})).filter(r=>(!q||(r.n+' '+r.s).toLowerCase().includes(q))&&(!screenHideMissing||!!r.q)&&(!screenChange||(finite(r.q?.changePercent)&&(screenChange==='up'?r.q.changePercent>0:r.q.changePercent<0)))&&(min===null||(finite(r.marketCap)&&r.marketCap>=min))&&(pe===null||(finite(r.pe)&&r.pe<=pe))&&(ps===null||(finite(r.ps)&&r.ps<=ps)));
   const key=r=>screenSort==='price'?r.q?.price:screenSort==='change'?r.q?.changePercent:screenSort==='symbol'?r.s:r[screenSort];
   rows.sort((a,b)=>{const x=key(a),y=key(b);if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
   const sort=(k,l)=>'<button data-screen-sort="'+k+'">'+l+(screenSort===k?(sortDir===1?' ↑':' ↓'):'')+'</button>';
-  return '<div class="m">'+rows.length+' / '+defs.length+' tracked stocks · missing metrics excluded by numeric filters</div>'+rowtable([sort('symbol','Company'),sort('price','Quote'),sort('change','Day change'),sort('marketCap','Market cap'),sort('pe','P/E'),sort('ps','P/S'),sort('pb','P/B'),sort('pfcf','P/FCF'),sort('evEbitda','EV/EBITDA')],rows.map(r=>'<tr><td>'+codeButton(r.id)+'<span class="sub">'+r.n+'</span></td>'+mkCell(usd(r.q?.price))+mkCell('<span class="'+color(r.q?.changePercent)+'">'+signed(r.q?.changePercent)+'</span>')+valuationCols.map(([k,l,format])=>mkCell(format(r[k]))).join('')+'</tr>'))+(!rows.length?empty('No stocks match. Clear filters or connect the API.'): '');
+  return '<div class="m">'+rows.length+' / '+defs.length+' tracked stocks · missing metrics excluded by numeric filters</div>'+rowtable([sort('symbol','Company'),sort('price','Quote'),sort('change','Day change'),sort('marketCap','Market cap'),sort('pe','P/E'),sort('ps','P/S'),sort('pb','P/B'),sort('pfcf','P/FCF'),sort('evEbitda','EV/EBITDA')],rows.map(r=>'<tr><td>'+codeButton(r.id)+'<span class="sub">'+r.n+'</span></td>'+mkCell(usd(r.q?.price))+mkCell('<span class="'+color(r.q?.changePercent)+'">'+signed(r.q?.changePercent)+'</span>')+valuationCols.map(([k,l,format])=>mkCell(format(r[k]))).join('')+'</tr>'))+(!rows.length?empty('No stocks match. Clear filters or record prices.'): '');
  }
- function screenerPage(){return panel('US equity screener','<div id="neo-market-status">'+status()+'</div><div class="fields screen-fields"><label>Company or ticker<input id="screen-query" type="search" value="'+esc(screenQuery)+'" placeholder="Search"></label><label>Daily movement<select id="screen-change"><option value="">Any</option><option value="up" '+(screenChange==='up'?'selected':'')+'>Gainers</option><option value="down" '+(screenChange==='down'?'selected':'')+'>Decliners</option></select></label><label>Min market cap ($B)<input id="screen-cap" type="number" min="0" step="any" value="'+esc(screenMinCap)+'"></label><label>Max P/E<input id="screen-pe" type="number" min="0" step="any" value="'+esc(screenMaxPE)+'"></label><label>Max P/S<input id="screen-ps" type="number" min="0" step="any" value="'+esc(screenMaxPS)+'"></label></div><div class="market-actions"><label class="checkline"><input id="screen-quoted" type="checkbox" '+(screenHideMissing?'checked':'')+'> Only stocks with API quotes</label><button data-screen-reset>Clear filters</button></div><div id="neo-screen">'+screenOutput()+'</div><div class="m">Coverage is the desk’s eleven tracked US equities, not every listed stock. Multiples use the same input sources as Live Valuation.</div>')}
+ function screenerPage(){return panel('US equity screener','<div id="neo-market-status">'+status()+'</div><div class="fields screen-fields"><label>Company or ticker<input id="screen-query" type="search" value="'+esc(screenQuery)+'" placeholder="Search"></label><label>Daily movement<select id="screen-change"><option value="">Any</option><option value="up" '+(screenChange==='up'?'selected':'')+'>Gainers</option><option value="down" '+(screenChange==='down'?'selected':'')+'>Decliners</option></select></label><label>Min market cap ($B)<input id="screen-cap" type="number" min="0" step="any" value="'+esc(screenMinCap)+'"></label><label>Max P/E<input id="screen-pe" type="number" min="0" step="any" value="'+esc(screenMaxPE)+'"></label><label>Max P/S<input id="screen-ps" type="number" min="0" step="any" value="'+esc(screenMaxPS)+'"></label></div><div class="market-actions"><label class="checkline"><input id="screen-quoted" type="checkbox" '+(screenHideMissing?'checked':'')+'> Only stocks with recorded prices</label><button data-screen-reset>Clear filters</button></div><div id="neo-screen">'+screenOutput()+'</div><div class="m">Coverage is the desk’s eleven tracked US equities, not every listed stock. Multiples use the same input sources as Market inputs.</div>')}
  function alertsOutput(){
-  const rows=alerts.map(a=>{const q=apiQuote(a.id);return '<tr><td>'+codeButton(a.id)+'</td>'+mkCell(a.direction==='above'?'At or above':'At or below')+mkCell(usd(a.target))+mkCell(usd(q?.price),q?quoteTime(q.time):'No quote')+mkCell(a.enabled?(a.fired?'<span class="up">Triggered</span>':'Armed'):'Paused')+'<td class="n"><button data-alert-toggle="'+a.key+'">'+(a.enabled?'Pause':'Resume')+'</button> <button data-alert-rearm="'+a.key+'">Re-arm</button> <button data-alert-remove="'+a.key+'">Remove</button></td></tr>'});
-  return (alerts.length?rowtable(['Stock','Condition','Target','Quote','Status','Actions'],rows):empty('No alerts set. Create a target price below.'))+'<h3 class="quote-subhead">Alert history</h3>'+(alertLog.length?rowtable(['Triggered','Stock','Condition','Quote','Provider time'],alertLog.slice().reverse().slice(0,30).map(a=>'<tr><td>'+esc(datetime(a.at))+'</td>'+mkCell(esc(sym(a.id)))+mkCell((a.direction==='above'?'≥ ':'≤ ')+usd(a.target))+mkCell(usd(a.price))+mkCell(esc(datetime(a.time*1000)))+'</tr>')):empty('No alerts have triggered.'));
+  const rows=alerts.map(a=>{const q=recordedQuote(a.id);return '<tr><td>'+codeButton(a.id)+'</td>'+mkCell(a.direction==='above'?'At or above':'At or below')+mkCell(usd(a.target))+mkCell(usd(q?.price),q?quoteTime(q.time):'No quote')+mkCell(a.enabled?(a.fired?'<span class="up">Triggered</span>':'Armed'):'Paused')+'<td class="n"><button data-alert-toggle="'+a.key+'">'+(a.enabled?'Pause':'Resume')+'</button> <button data-alert-rearm="'+a.key+'">Re-arm</button> <button data-alert-remove="'+a.key+'">Remove</button></td></tr>'});
+  return (alerts.length?rowtable(['Stock','Condition','Target','Quote','Status','Actions'],rows):empty('No alerts set. Create a target price below.'))+'<h3 class="quote-subhead">Alert history</h3>'+(alertLog.length?rowtable(['Triggered','Stock','Condition','Quote','Price date / timestamp'],alertLog.slice().reverse().slice(0,30).map(a=>'<tr><td>'+esc(datetime(a.at))+'</td>'+mkCell(esc(sym(a.id)))+mkCell((a.direction==='above'?'≥ ':'≤ ')+usd(a.target))+mkCell(usd(a.price))+mkCell(esc(datetime(a.time*1000)))+'</tr>')):empty('No alerts have triggered.'));
  }
- function alertsPage(){return panel('Price alerts','<div id="neo-market-status">'+status()+'</div><div class="note">In-app monitoring only. Triggers on a newly received quote at/above or at/below the threshold, fires once, and can be re-armed. The website must be open, visible and connected. Delayed/last-close quotes can trigger; there is no guaranteed real-time or background delivery.</div><form method="post" id="alert-form"><div class="fields"><label>Stock<select name="company">'+sel('coreweave')+'</select></label><label>Condition<select name="direction"><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Target price ($)<input name="target" type="number" min="0.000001" step="any" required placeholder="100"></label></div><div class="market-actions"><button class="action" type="submit">Create alert</button><span class="m" id="alert-message" role="status"></span></div></form><div id="neo-alerts">'+alertsOutput()+'</div>')}
+ function alertsPage(){return panel('Price alerts','<div id="neo-market-status">'+status()+'</div><div class="note">Checks the threshold when a dated price is manually recorded, fires once, and can be re-armed. No real-time or background monitoring.</div><form method="post" id="alert-form"><div class="fields"><label>Stock<select name="company">'+sel('coreweave')+'</select></label><label>Condition<select name="direction"><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Target price ($)<input name="target" type="number" min="0.000001" step="any" required placeholder="100"></label></div><div class="market-actions"><button class="action" type="submit">Create alert</button><span class="m" id="alert-message" role="status"></span></div></form><div id="neo-alerts">'+alertsOutput()+'</div>')}
  const views={live,charts:chartsPage,portfolio:portfolioPage,screener:screenerPage,alerts:alertsPage};
  const origRender=render;
  function profileValuation(){
   if(!['lab','cloud','memory'].includes(st.sec))return;
   const id=st.sel[st.sec];if(!validId(id))return;
-  const q=apiQuote(id),v=valueFor(id),host=$('#quote .quote-top');if(!host)return;
+  const q=recordedQuote(id),v=valueFor(id),host=$('#quote .quote-top');if(!host)return;
   let el=$('#company-valuation');
-  if(!el){el=document.createElement('div');el.id='company-valuation';el.className='api-company-price';host.after(el)}
-  el.innerHTML='<span class="m">CALCULATED VALUATION · '+(q?'LATEST RECEIVED QUOTE':'NO API QUOTE')+'</span><div class="mini-valuation">'+valuationCols.map(([key,label,format])=>'<span>'+label+' <strong>'+format(v[key])+'</strong></span>').join('')+'</div><div class="m">'+(q?esc(quoteTime(q.time))+' · May be delayed; multiples use available per-share fundamentals.':'Connect the quote provider to calculate current market cap and multiples. Dated observations remain below.')+'</div><button type="button" data-chart-link="'+id+'">Stock chart</button>';
+  if(!el){el=document.createElement('div');el.id='company-valuation';el.className='recorded-company-price';host.after(el)}
+  el.innerHTML='<span class="m">CALCULATED VALUATION · '+(q?'DATED MANUAL PRICE':'NO RECORDED PRICE')+'</span><div class="mini-valuation">'+valuationCols.map(([key,label,format])=>'<span>'+label+' <strong>'+format(v[key])+'</strong></span>').join('')+'</div><div class="m">'+(q?esc(quoteTime(q.time))+' · Manually recorded; multiples use entered per-share fundamentals.':'Record a dated price and financial inputs to calculate market cap and multiples. Historical research remains below.')+'</div><div class="market-actions"><button type="button" data-chart-link="'+id+'">Stock chart</button><button type="button" data-open-inputs="'+id+'">Record prices / inputs</button></div>';
  }
  render=function(){
   if(!isMarket()){origRender();profileValuation();return}
@@ -130,12 +127,12 @@
   $('#headline').innerHTML='<h2>'+pages[st.sec][0]+'</h2><p>'+pages[st.sec][1]+'</p>';$('#view').innerHTML=views[st.sec]();
   syncBadge();
  };
- function syncBadge(){const e=$('.snapshot-label');if(e)e.innerHTML=isMarket()?'<span>MARKET TOOLS</span><small>Latest received quotes · USD</small>':'<span>HISTORICAL DATA</span><small>Research figures below are historical</small>'}
+ function syncBadge(){const e=$('.snapshot-label');if(e)e.innerHTML=isMarket()?'<span>MARKET TOOLS</span><small>Dated manual prices · USD</small>':'<span>HISTORICAL DATA</span><small>Research figures below are historical</small>'}
  const oldRender=render;render=function(){oldRender();syncBadge()};
  const update=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
  function refreshOutputs(){
   profileValuation();
-  if(st.sec==='live'){update('neo-val-table',valuationTable());update('neo-live-compare',comparison());update('fund-detail',fundDetail());const e=$('#fund-status');if(e)e.textContent=fundStatus+(fundAt?' · fetched '+datetime(fundAt):'')}
+  if(st.sec==='live'){update('neo-val-table',valuationTable());update('neo-live-compare',comparison());update('fund-detail',fundDetail())}
   if(st.sec==='charts'){update('neo-chart-summary',chartSummary());update('neo-chart-observed',chartObserved())}
   if(st.sec==='portfolio'){update('neo-portfolio',portfolioOutput());update('neo-portfolio-chart',portfolioChart())}
   if(st.sec==='screener')update('neo-screen',screenOutput());
@@ -144,38 +141,44 @@
  }
  function popup(text){const el=$('#neo-alert-toast');if(el){el.textContent=text;el.hidden=false}}
  const toast=document.createElement('button');toast.type='button';toast.id='neo-alert-toast';toast.className='neo-alert-toast';toast.setAttribute('aria-live','polite');toast.hidden=true;document.body.append(toast);toast.addEventListener('click',()=>{toast.hidden=true;st.sec='alerts';history.replaceState(null,'','#alerts');render()});
- function evaluateAlerts(){
+ function evaluateAlerts(id){
   let changed=false;
-  for(const a of alerts){const q=apiQuote(a.id);if(a.enabled&&!a.fired&&math.alertMet(a.direction,a.target,q?.price)){a.fired=true;changed=true;alertLog.push({id:a.id,target:a.target,direction:a.direction,price:q.price,time:q.time,at:Date.now()});popup('PRICE ALERT · '+sym(a.id)+' '+usd(q.price)+' '+(a.direction==='above'?'≥':'≤')+' '+usd(a.target)+' · click to view')}}
+  for(const a of alerts){if(a.id!==id)continue;const q=recordedQuote(a.id);if(a.enabled&&!a.fired&&math.alertMet(a.direction,a.target,q?.price)){a.fired=true;changed=true;alertLog.push({id:a.id,target:a.target,direction:a.direction,price:q.price,time:q.time,at:Date.now()});popup('PRICE ALERT · '+sym(a.id)+' '+usd(q.price)+' '+(a.direction==='above'?'≥':'≤')+' '+usd(a.target)+' · click to view')}}
   if(changed){alertLog=alertLog.slice(-100);save('price-alerts',alerts);save('price-alert-log',alertLog)}
  }
  function recordPortfolio(){
-  const p=math.portfolio(positions,providerQuotes);if(!p.complete)return;
+  const p=math.portfolio(positions,recordedQuotes);if(!p.complete)return;
   const t=Math.max(...p.rows.map(r=>r.time))*1000;
   if(!finite(t)||t<=0)return;
   const prior=portfolioHistory.findIndex(r=>r.t===t);
   if(prior>=0)portfolioHistory[prior]={t,v:p.value};else portfolioHistory.push({t,v:p.value});
   portfolioHistory=portfolioHistory.sort((a,b)=>a.t-b.t).slice(-1000);save('portfolio-history',portfolioHistory);
  }
- const priorQuotes=setProviderQuotes;
- setProviderQuotes=function(rows){
+ const priorQuotes=setRecordedQuotes;
+ setRecordedQuotes=function(rows,changedId){
   priorQuotes(rows);
-  for(const q of rows){if(!validId(q.id)||!positive(q.price)||!positive(q.time))continue;let p=Array.isArray(historyData[q.id])?historyData[q.id]:[];const t=q.time*1000,idx=p.findIndex(r=>r.t===t);if(idx>=0)p[idx]={t,v:q.price};else p.push({t,v:q.price});historyData[q.id]=p.sort((a,b)=>a.t-b.t).slice(-1000)}
-  if(rows.some(q=>positive(q.price))){save('price-history',historyData);recordPortfolio();evaluateAlerts()}
-  if(!rows.length){quoteAt=0;quoteStatus='Connect API for raw quotes'}
+  for(const q of rows){if(q.id!==changedId||!validId(q.id)||!positive(q.price)||!positive(q.time))continue;let p=Array.isArray(historyData[q.id])?historyData[q.id]:[];const t=q.time*1000,idx=p.findIndex(r=>r.t===t);if(idx>=0)p[idx]={t,v:q.price};else p.push({t,v:q.price});historyData[q.id]=p.sort((a,b)=>a.t-b.t).slice(-1000)}
+  if(rows.some(q=>q.id===changedId&&positive(q.price))){save('price-history',historyData);recordPortfolio();evaluateAlerts(changedId)}
+  
   refreshOutputs();window.neoResearchUpdate?.();
  };
- window.neoQuoteStatus=(t,msg)=>{if(t)quoteAt=t;quoteStatus=msg||Object.keys(providerQuotes).length+' / '+defs.length+' Finnhub quotes received';refreshOutputs()};
- window.neoFundamentalStatus=msg=>{fundStatus=msg;refreshOutputs()};
- window.neoFundamentals=(rows,t,msg)=>{fund=Object.fromEntries(rows.filter(r=>validId(r.id)).map(r=>[r.id,r]));fundAt=t;fundStatus=rows.length?msg+' · '+rows.filter(r=>positive(r.sharesM)).length+'/'+defs.length+' share counts · '+rows.filter(r=>['eps','salesPerShare','bookPerShare','fcfPerShare'].some(k=>finite(r[k]))).length+'/'+defs.length+' with per-share data':msg;refreshOutputs();if(st.sec==='lab'||st.sec==='cloud')render();window.neoResearchUpdate?.()};
+ function savedPrices(){
+  return Object.entries(manual).flatMap(([id,x])=>{const q=x?.quote;
+   if(!validId(id)||!positive(q?.price)||!/^\d{4}-\d{2}-\d{2}$/.test(q.date||'')||q.date>new Date().toISOString().slice(0,10)||!q.source)return [];
+   const time=Date.parse(q.date+'T00:00:00Z')/1000,previousClose=positive(q.previousClose)?q.previousClose:null;
+   if(!positive(time))return [];
+   return [{id,symbol:sym(id),price:q.price,time,previousClose,change:previousClose?q.price-previousClose:null,changePercent:previousClose?(q.price/previousClose-1)*100:null,currency:'USD',source:q.source}];
+  });
+ }
+ function reloadPrices(changedId=null){if(changedId)setRecordedQuotes(savedPrices(),changedId);else priorQuotes(savedPrices())}
  function changePortfolio(){portfolioHistory=[];save('portfolio-positions',positions);save('portfolio-history',portfolioHistory);recordPortfolio();refreshOutputs()}
  function activate(sec){st.sec=sec;history.replaceState(null,'','#'+sec);render()}
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-open-api')){if($('#api-panel').hidden)$('#api-panel-toggle').click();$('#api-panel').scrollIntoView({behavior:'smooth'});return}
+  if(b.hasAttribute('data-open-inputs')){if(validId(b.dataset.openInputs))editId=b.dataset.openInputs;if(st.sec!=='live')activate('live');else{update('fund-editor',fundEditor());update('fund-detail',fundDetail())}$('#fund-editor')?.scrollIntoView({behavior:'smooth'});return}
   if(b.dataset.chartLink){chartId=b.dataset.chartLink;activate('charts');return}
   if(b.dataset.editFund){editId=b.dataset.editFund;update('fund-editor',fundEditor());update('fund-detail',fundDetail());$('#fund-editor')?.scrollIntoView({behavior:'smooth'});return}
-  if(b.hasAttribute('data-clear-fund')){delete manual[editId];save('manual-fundamentals',manual);update('fund-editor',fundEditor());refreshOutputs();return}
+  if(b.hasAttribute('data-clear-fund')){delete manual[editId];save('manual-fundamentals',manual);reloadPrices();update('fund-editor',fundEditor());refreshOutputs();return}
   if(b.dataset.positionEdit){const p=positions.find(x=>x.key===b.dataset.positionEdit),f=$('#position-form');if(p&&f){f.elements.company.value=p.id;for(const k of ['qty','cost','key'])f.elements[k].value=p[k];f.scrollIntoView({behavior:'smooth'})}return}
   if(b.dataset.positionRemove){positions=positions.filter(x=>x.key!==b.dataset.positionRemove);changePortfolio();return}
   if(b.dataset.screenSort){sortDir=screenSort===b.dataset.screenSort?-sortDir:-1;screenSort=b.dataset.screenSort;update('neo-screen',screenOutput());return}
@@ -201,9 +204,16 @@
   const data=new FormData(f),get=k=>String(data.get(k)||'').trim();
   if(formId==='fund-form'){
    const fields={};for(const [k,l,pos] of fieldDefs){if(get(k)!==''){const v=Number(get(k));if(!finite(v)||(pos&&v<=0)){$('#fund-message').textContent='Invalid '+l;return}fields[k]=v}}
-   if(Object.keys(fields).length&&(!get('asOf')||!get('source'))){$('#fund-message').textContent='Enter a reporting date and source for the overrides.';return}
-   if(Object.keys(fields).length)manual[editId]={fields,asOf:get('asOf'),source:get('source')};else delete manual[editId];
-   save('manual-fundamentals',manual);refreshOutputs();window.neoResearchUpdate?.();$('#fund-message').textContent='Saved · '+(storageWarning||'local browser');return
+   const asOf=get('asOf'),source=get('source'),today=new Date().toISOString().slice(0,10);
+   if(Object.keys(fields).length&&(!asOf||asOf>today||!source)){$('#fund-message').textContent='Enter a valid reporting date and source for the financial inputs.';return}
+   let quote=null;
+   if(get('price')||get('quoteDate')||get('previousClose')||get('quoteSource')){
+    const price=Number(get('price')),date=get('quoteDate'),previousClose=get('previousClose')?Number(get('previousClose')):null,quoteSource=get('quoteSource');
+    if(!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today||!positive(Date.parse(date+'T00:00:00Z'))||!quoteSource||(previousClose!==null&&!positive(previousClose))){$('#fund-message').textContent='Enter a positive closing price, non-future date and source.';return}
+    quote={price,date,previousClose,source:quoteSource};
+   }
+   if(Object.keys(fields).length||quote)manual[editId]={fields,asOf,source,...(quote?{quote}:{})};else delete manual[editId];
+   save('manual-fundamentals',manual);reloadPrices(quote?editId:null);refreshOutputs();window.neoResearchUpdate?.();$('#fund-message').textContent='Saved · '+(storageWarning||'local browser');return
   }
   if(formId==='position-form'){
    const qty=Number(get('qty')),cost=Number(get('cost')),id=get('company'),key=get('key')||mkid();
@@ -212,9 +222,10 @@
   }
   if(f.id==='alert-form'){
    const id=get('company'),direction=get('direction'),target=Number(get('target'));if(!validId(id)||!['above','below'].includes(direction)||!positive(target))return;
-   alerts.push({id,direction,target,key:mkid(),enabled:true,fired:false});save('price-alerts',alerts);f.reset();refreshOutputs();$('#alert-message').textContent='Alert armed · evaluated on the next received quote';
+   alerts.push({id,direction,target,key:mkid(),enabled:true,fired:false});save('price-alerts',alerts);f.reset();refreshOutputs();$('#alert-message').textContent='Alert armed · checked when you record a price';
   }
  });
+ reloadPrices();
  // Initial route was processed before these tabs were registered.
  const hash=location.hash.slice(1);if(Object.hasOwn(pages,hash))st.sec=hash;render();
 })();

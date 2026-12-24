@@ -1,6 +1,7 @@
 /* Embedded research tools use their own bundled datasets. The parent keeps the frame alive while the section is selected. */
 (()=>{
- const hidden=new Set(['hub','live','compare','data']);for(let i=TABS.length-1;i>=0;i--)if(hidden.has(TABS[i][0]))TABS.splice(i,1);
+ // Keep market inputs accessible from company profiles without adding a separate main tab.
+ const hidden=new Set(['hub','compare','data']);for(let i=TABS.length-1;i>=0;i--)if(hidden.has(TABS[i][0])||TABS[i][0]==='live')TABS.splice(i,1);
  const pages={shock:{label:'Supply Chain Shock',title:'Supply Chain Shock Simulator',desc:'Supply disruption scenarios, company exposure, network propagation and historical analogs.',date:'23 Dec 2026',url:'/simulator/'},macro:{label:'Macro Monitor',title:'The Macro Monitor',desc:'Central banks, market conditions and policy intelligence from the supplied research snapshot.',date:'24 Dec 2026',url:'/macro/'}};
  for(const [id,p] of Object.entries(pages)){TABS.push([id,p.label]);titles[id]=[p.title,p.desc]}
  const previous=render;let lastDesk='lab';

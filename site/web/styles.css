@@ -162,7 +162,6 @@ th button,.tk{border:0}
 .current-quote-link{font-size:13px;padding:0 12px 10px}
 @media(max-width:640px){.feed-toolbar{align-items:flex-start}.feed-status{display:block;margin-top:3px}.feed-links{gap:4px}.feed-links span{width:100%}}
 
-.api-panel{margin-bottom:8px}.api-panel .pb{gap:10px}.api-setup p{margin:0 0 8px;font-size:13px;max-width:850px}.api-key-form{display:grid;gap:5px;max-width:520px}.api-key-form label{font-size:13px;color:var(--muted)}.api-key-row{display:flex;gap:6px}.api-key-row input{min-width:0;flex:1}.api-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.api-actions span{flex:1;min-width:220px;font-size:12px}.api-actions button{font-size:12px}.api-table{min-width:560px}.api-company-price{margin:0 12px 10px;border:1px solid var(--line);padding:8px 10px;background:var(--panel2);font-size:13px}.api-company-price b{font-size:24px;color:var(--fg);margin-right:8px}.api-company-price .m{font-size:12px}.api-company-price>div{margin:2px 0}
 
 /* Market tools extend the existing compact dark terminal. */
 .navigation nav{flex:1;flex-wrap:wrap;overflow:visible;row-gap:1px}
@@ -203,7 +202,7 @@ th button,.tk{border:0}
 .neo-series text{font-size:12px}
 .mini-valuation{display:flex;gap:12px;flex-wrap:wrap;margin:7px 0}
 .mini-valuation strong{color:var(--fg);font-family:"IBM Plex Mono",monospace}
-.api-company-price button{font-size:12px;padding:4px 8px}
+.recorded-company-price button{font-size:12px;padding:4px 8px}
 .neo-alert-toast{position:fixed;z-index:50;bottom:20px;right:20px;max-width:min(440px,calc(100vw - 40px));background:var(--panel2);color:var(--fg);border:1px solid var(--amber);border-left:4px solid var(--amber);padding:14px;box-shadow:0 5px 24px #0008;font-size:14px;cursor:pointer;text-align:left}
 @media(max-width:750px){.navigation nav{flex-wrap:nowrap;overflow-x:auto}.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.market-panel .fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.market-panel label.wide{grid-column:1/-1}.stock-chart-frame{height:340px}.market-panel .pb{padding:10px}.market-panel .hb{grid-template-columns:70px minmax(0,1fr) 85px}}
 
@@ -259,3 +258,5 @@ th button,.tk{border:0}
 .company-financial-block .market-status-line{flex-wrap:wrap}
 .company-financial-block .pb>button{justify-self:start}
 @media(max-width:600px){.company-financial-block .market-formhead{align-items:flex-start}.company-financial-block .market-kpis .stat b{font-size:16px}}
+
+.recorded-company-price{padding:10px 12px;border-top:1px solid var(--line);background:var(--panel2);min-width:0}.recorded-company-price .mono{font-size:22px}.recorded-company-price .market-actions{margin-top:6px}

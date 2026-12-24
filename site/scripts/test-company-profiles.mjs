@@ -24,9 +24,7 @@ assert.match(get('#view').innerHTML,/Financial record · Overview/);
 assert.match(get('#view').innerHTML,/Market cap/);
 assert.match(get('#view').innerHTML,/Anthropic/);
 assert.match(get('#sec-output').innerHTML,/123.00B/);
-evaluate("window.neoEarnings({upcoming:[{symbol:'ANT',date:'2026-12-30'},{symbol:'CRWV',date:'2026-12-31'}],history:[{symbol:'ANT',period:'2026-09-30',actual:2},{symbol:'CRWV',period:'2026-09-30',actual:3}]},'Mock')");
-assert.match(get('#earn-output').innerHTML,/ANT/);
-assert.doesNotMatch(get('#earn-output').innerHTML,/CRWV/);
+assert.doesNotMatch(get('#view').innerHTML,/Earnings calendar and surprises/);
 evaluate("st.periods.lab='quarterly';render()");
 assert.match(get('#view').innerHTML,/Financial record · Quarterly/);
 assert.match(get('#view').innerHTML,/12.30B/);
@@ -36,8 +34,6 @@ assert.doesNotMatch(get('#view').innerHTML,/id="sec-output"/);
 evaluate("open_('coreweave')");
 await settle();
 assert.match(get('#sec-output').innerHTML,/45.60B/);
-assert.match(get('#earn-output').innerHTML,/CRWV/);
-assert.doesNotMatch(get('#earn-output').innerHTML,/ANT/);
 evaluate("open_('skhynix')");
 assert.match(get('#view').innerHTML,/outside US SEC EDGAR/);
 assert.match(get('#view').innerHTML,/Issuer-reported quarterly observations/);
@@ -49,4 +45,4 @@ for(const id of evaluate('CO.map(c=>c[0])')){
  assert.doesNotMatch(html,/data-open-financials/,id);
 }
 await settle();
-console.log('Company profile tests passed: all companies, tab removal, dated records, annual/quarterly SEC data, earnings isolation and issuer reports.');
+console.log('Company profile tests passed: all companies, tab removal, dated records, annual/quarterly SEC data, company isolation and issuer reports.');

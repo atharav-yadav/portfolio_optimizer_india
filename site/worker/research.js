@@ -1,4 +1,4 @@
-/* Free SEC and Finnhub research endpoints. Compiled into the single Worker. */
+/* Free SEC and workspace research endpoints. Compiled into the single Worker. */
 const knownCik={coreweave:'0001769628',nebius:'0001513845',iren:'0001878848',aws:'0001018724',spacex:'0001181412',oracle:'0001341439',googlecloud:'0001652044',sharonai:'0002068385',micron:'0000723125',sandisk:'0002023554'};
 const issuerNames={coreweave:/coreweave/i,nebius:/nebius|yandex/i,iren:/iren|iris energy/i,aws:/amazon/i,anthropic:/anthropic/i,spacex:/space exploration|spacex/i,oracle:/oracle/i,googlecloud:/alphabet/i,sharonai:/sharon.?ai/i,micron:/micron technology/i,sandisk:/sandisk/i};
 const SEC_TAGS={
@@ -100,18 +100,6 @@ async function secCompany(id,origin,env,ctx){
   return {source:'SEC EDGAR',symbol,cik,name,fetchedAt:Date.now(),status:raw?'Available USD standardized facts':'Financial facts unavailable; filings only',annual:raw?makeStatements(raw,'annual'):[],quarterly:raw?makeStatements(raw,'quarterly'):[],filings};
  });
 }
-async function loadEarnings(key,origin,ctx){
- const hash=await digest(key);
- return publicCached('earnings-v2-'+hash,origin,ctx,6*3600000,async()=>{
-  const get=async(path)=>{try{const r=await fetch('https://finnhub.io/api/v1/'+path,{headers:{'X-Finnhub-Token':key,'Accept':'application/json'},signal:AbortSignal.timeout(8000)});if(!r.ok)return {error:'Provider '+r.status};return {data:await r.json()}}catch{return {error:'Provider unavailable'}}};
-  const from=new Date().toISOString().slice(0,10),to=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
-  const [up,...hist]=await Promise.all([get('calendar/earnings?from='+from+'&to='+to),...SYMBOLS.map(([,symbol])=>get('stock/earnings?symbol='+symbol+'&limit=4'))]);
-  const allowed=SYMBOLS.map(x=>x[1]);
-  const history=hist.flatMap((x,i)=>Array.isArray(x.data)?x.data.slice(0,4).map(r=>({symbol:SYMBOLS[i][1],period:String(r.period||''),actual:num(r.actual),estimate:num(r.estimate),surprise:num(r.surprise),surprisePercent:num(r.surprisePercent)})):[]);
-  const upcoming=(Array.isArray(up.data?.earningsCalendar)?up.data.earningsCalendar:[]).filter(r=>allowed.includes(r.symbol)).map(r=>({symbol:r.symbol,date:String(r.date||''),hour:String(r.hour||''),epsEstimate:num(r.epsEstimate),revenueEstimate:num(r.revenueEstimate)}));
-  return {source:'Finnhub',fetchedAt:Date.now(),history,upcoming,errors:[up.error,...hist.map(x=>x.error)].filter(Boolean)};
- });
-}
 const CLOUD_KEYS=['watch','notes','portfolio-positions','price-alerts','price-alert-log','manual-fundamentals','industry-observations','model-prices','research-drafts','valuation-history','price-history','portfolio-history'];
 async function cloudRoute(request,env){
  const uid=request.headers.get('oai-authenticated-user-id');if(!uid)return json({error:'Sign in to sync your private research data'},401);
@@ -141,51 +129,23 @@ async function researchRoute(request,env,ctx,url){
   const id=url.searchParams.get('company');if(!SYMBOLS.some(s=>s[0]===id))return json({error:'Unsupported SEC company'},400);
   try{return json(await secCompany(id,url.origin,env,ctx))}catch(e){return json({error:String(e?.message||'SEC temporarily unavailable').slice(0,140),source:'SEC EDGAR',retry:true},503)}
  }
- if(url.pathname==='/api/earnings'){
-  if(request.method!=='POST')return json({error:'Method not allowed'},405);
-  const origin=request.headers.get('Origin');if((origin&&origin!==url.origin)||request.headers.get('Sec-Fetch-Site')==='cross-site')return json({error:'Cross-site request rejected'},403);
-  const key=(request.headers.get('X-Neo-Quote-Key')||env.FINNHUB_API_KEY||'').trim();if(!/^[A-Za-z0-9_-]{12,128}$/.test(key))return json({error:'Connect Finnhub first'},428);
-  try{return json(await loadEarnings(key,url.origin,ctx))}catch{return json({error:'Earnings unavailable'},503)}
- }
  return null;
 }
 async function backgroundRoute(request,env,ctx,url){
  if(!env.DB)return json({error:'Cloud storage unavailable'},503);
- if(request.method==='GET'){
-  const row=await env.DB.prepare('SELECT payload,updated_at FROM research_digest WHERE id=?').bind('latest').first();
-  return json(row?{...JSON.parse(row.payload),updatedAt:row.updated_at}:{updatedAt:0,quotes:[],filings:[],triggered:[]});
- }
+ const row=await env.DB.prepare('SELECT payload,updated_at FROM research_digest WHERE id=?').bind('latest').first();
+ const prior=row?JSON.parse(row.payload):{};
+ const latest={updatedAt:row?.updated_at||0,filings:prior.filings||[],filingAt:prior.filingAt||0};
+ if(request.method==='GET')return json(latest);
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
  const origin=request.headers.get('Origin');if((origin&&origin!==url.origin)||request.headers.get('Sec-Fetch-Site')==='cross-site')return json({error:'Cross-site request rejected'},403);
- // This shared updater is deployed owner-private. Dispatch authorizes both the owner and the Site service token.
- const key=(env.FINNHUB_API_KEY||'').trim();if(!key)return json({error:'Private Finnhub secret required for unattended quotes'},428);
- const now=Date.now(),last=await env.DB.prepare('SELECT payload,updated_at FROM research_digest WHERE id=?').bind('latest').first();
- if(last&&now-last.updated_at<300000)return json({...JSON.parse(last.payload),updatedAt:last.updated_at,cached:true});
- const batchResult=await batch(key,url.origin,ctx,'quotes'),quotes=batchResult.quotes.filter(q=>num(q.price)>0);
- const prior=last?JSON.parse(last.payload):{},triggered=[],filings=[];
- // Only alerts that the signed-in owner has synced to cloud are eligible for this check.
- const users=await env.DB.prepare('SELECT user_id,revision,payload FROM research_cloud').all();
- for(const row of users.results||[]){
-  let d;try{d=JSON.parse(row.payload)}catch{continue}
-  const alerts=Array.isArray(d['price-alerts'])?d['price-alerts']:[],events=Array.isArray(d['price-alert-log'])?d['price-alert-log']:[];
-  const hits=[];
-  for(const a of alerts){const q=quotes.find(q=>q.id===a.id);if(!q||!a.enabled||a.fired||!Number.isFinite(a.target)||a.target<=0)continue;
-   if((a.direction==='above'&&q.price>=a.target)||(a.direction==='below'&&q.price<=a.target)){
-    const hit={id:a.id,target:a.target,direction:a.direction,price:q.price,time:q.time,at:now};a.fired=true;hits.push(hit);events.push(hit);
-   }
-  }
-  if(hits.length){d['price-alert-log']=events.slice(-100);const out=await env.DB.prepare('UPDATE research_cloud SET revision=revision+1,payload=?,updated_at=? WHERE user_id=? AND revision=?').bind(JSON.stringify(d),now,row.user_id,row.revision).run();if(out.meta?.changes)triggered.push(...hits.map(h=>({...h,symbol:SYMBOLS.find(s=>s[0]===h.id)?.[1]})))}
+ const now=Date.now();if(latest.filingAt&&now-latest.filingAt<86400000)return json({...latest,cached:true});
+ const filings=[];
+ for(let i=0;i<SYMBOLS.length;i+=2){
+  await Promise.all(SYMBOLS.slice(i,i+2).map(async ([id])=>{try{const s=await secCompany(id,url.origin,env,ctx);for(const f of s.filings||[])if(Date.parse(f.date)>=now-7*86400000)filings.push({symbol:s.symbol,...f})}catch{}}));
+  if(i+2<SYMBOLS.length)await new Promise(resolve=>setTimeout(resolve,500));
  }
- // Public filing checks at most once per day. Use the parsed, cached SEC result. No content invented.
- let filingAt=prior.filingAt||0;
- if(now-filingAt>=86400000){
-  for(let i=0;i<SYMBOLS.length;i+=2){
-   await Promise.all(SYMBOLS.slice(i,i+2).map(async ([id])=>{try{const s=await secCompany(id,url.origin,env,ctx);for(const f of s.filings||[])if(Date.parse(f.date)>=now-7*86400000)filings.push({symbol:s.symbol,...f})}catch{}}));
-   if(i+2<SYMBOLS.length)await new Promise(resolve=>setTimeout(resolve,500));
-  }
-  filingAt=now;
- }else filings.push(...(prior.filings||[]));
- const digestData={quoteFetchedAt:batchResult.fetchedAt,quoteCount:quotes.length,quotes,filings,filingAt,triggered,errors:batchResult.quotes.filter(q=>q.error).map(q=>({symbol:q.symbol,error:q.error}))};
+ const digestData={filings,filingAt:now};
  await env.DB.prepare('INSERT INTO research_digest(id,payload,updated_at) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at').bind('latest',JSON.stringify(digestData),now).run();
  return json({...digestData,updatedAt:now});
 }
