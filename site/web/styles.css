@@ -261,10 +261,10 @@ th button,.tk{border:0}
 
 .recorded-company-price{padding:10px 12px;border-top:1px solid var(--line);background:var(--panel2);min-width:0}.recorded-company-price .mono{font-size:22px}.recorded-company-price .market-actions{margin-top:6px}
 
-/* AI is a top-level research area; its four child views share a distinct second row. */
-#ai-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;max-width:100%;padding:4px 8px;margin:-3px 0 8px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);scrollbar-width:thin}
-#ai-tabs button{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:2px;padding:8px 13px;color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
-#ai-tabs button:hover{color:var(--fg);background:var(--panel2)}
-#ai-tabs button[aria-pressed=true],#ai-tabs button[aria-pressed=true]:hover{color:var(--amber);background:var(--accent-soft);border-color:var(--amber)}
-#ai-tabs button:focus-visible,#tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-@media(max-width:640px){#ai-tabs{padding:4px;gap:2px}#ai-tabs button{padding:8px 10px;font-size:13px}}
+/* Grouped research areas share a distinct second-level navigation row. */
+.section-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;max-width:100%;padding:4px 8px;margin:-3px 0 8px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);scrollbar-width:thin}
+.section-tabs button{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:2px;padding:8px 13px;color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+.section-tabs button:hover{color:var(--fg);background:var(--panel2)}
+.section-tabs button[aria-pressed=true],.section-tabs button[aria-pressed=true]:hover{color:var(--amber);background:var(--accent-soft);border-color:var(--amber)}
+.section-tabs button:focus-visible,#tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:640px){.section-tabs{padding:4px;gap:2px}.section-tabs button{padding:8px 10px;font-size:13px}}

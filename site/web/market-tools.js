@@ -227,5 +227,5 @@
  });
  reloadPrices();
  // Initial route was processed before these tabs were registered.
- const hash=location.hash.slice(1);if(Object.hasOwn(pages,hash))st.sec=hash;render();
+ const hash=resolveNavTab(location.hash.slice(1));if(Object.hasOwn(pages,hash))st.sec=hash;render();
 })();

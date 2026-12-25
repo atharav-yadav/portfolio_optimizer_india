@@ -118,21 +118,28 @@ function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""
  return`<section class="panel"><div class="ph"><h2>All data <span id="n" class="m"></span></h2><button id="copy">Copy as CSV</button></div><div class="pb"><div class="seg"><input id="q" type="search" placeholder="Search: power, valuation, net loss" aria-label="Search data" value="${esc(st.q)}"><select id="fsec" aria-label="Section">${o("","All sections",st.fsec)}${o("lab","Neo Lab",st.fsec)}${o("cloud","Neo Cloud",st.fsec)}${o("memory","Memory",st.fsec)}</select><select id="cat" aria-label="Category">${o("","All categories",st.cat)}${[...new Set(D.map(d=>d[1]))].sort().map(c=>o(c,c,st.cat)).join("")}</select></div><div class="scroll" id="tbl"></div></div></section>
  <section class="panel"><div class="ph"><h2>Known gaps</h2></div><div class="pb"><ul><li>Original research share prices are snapshots; Manual dated prices are separate. TradingView charts and external quote links are available; no automated raw-price feed.</li><li>Anthropic filing figures come from third-party summaries. Check them on SEC EDGAR.</li><li>Older history carried from two earlier trackers was not re-checked.</li><li>Not covered: more labs and clouds, GPU hourly prices, headcount and most chip counts.</li></ul></div></section>`}
 const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["memory","Memory"],["compare","Compare"],["data","All data"]];
-// Keep internal research routes intact while presenting a two-level navigation.
-const AI_SECTIONS=[['lab','AI Labs'],['cloud','Compute & Cloud'],['memory','Memory'],['infrastructure','Infrastructure'],['industry','AI Intel']];
-const isAISection=key=>AI_SECTIONS.some(([id])=>key===id);
-let lastAISection='lab';
+// Preserve existing research routes and group related tools under main sections.
+const NAV_GROUPS=[
+ {id:'ai',label:'AI',nav:'#ai-tabs',last:'lab',sections:[['lab','AI Labs'],['cloud','Compute & Cloud'],['memory','Memory'],['infrastructure','Infrastructure'],['industry','AI Intel']]},
+ {id:'my-stock',label:'My Stock',nav:'#stock-tabs',last:'portfolio',sections:[['portfolio','Portfolio'],['screener','Screener'],['alerts','Alerts']]}
+];
+const groupFor=key=>NAV_GROUPS.find(g=>g.sections.some(([id])=>key===id));
+const resolveNavTab=key=>NAV_GROUPS.find(g=>g.id===key)?.last||key;
 function renderNavigation(){
- const active=isAISection(st.sec);
- if(active)lastAISection=st.sec;
+ const active=groupFor(st.sec);
+ if(active)active.last=st.sec;
  const names={compare:'Compare',data:'Data Explorer',valuation:'Valuation',workspace:'Workspace'};
- const primary=[['ai','AI'],...TABS.filter(([id])=>!isAISection(id))];
+ const primary=[...NAV_GROUPS.filter(g=>g.sections.some(([id])=>TABS.some(t=>t[0]===id))).map(g=>[g.id,g.label]),...TABS.filter(([id])=>!groupFor(id))];
  const button=([id,label],pressed)=>'<button type="button" data-tab="'+id+'" aria-pressed="'+pressed+'">'+esc(names[id]||label)+'</button>';
- const top=$('#tabs'),sub=$('#ai-tabs');
- const primaryHtml=primary.map(t=>button(t,t[0]==='ai'?active:st.sec===t[0])).join('');
- const subHtml=AI_SECTIONS.map(t=>button(t,st.sec===t[0])).join('');
+ const top=$('#tabs');
+ const primaryHtml=primary.map(t=>button(t,t[0]===(active?.id||st.sec))).join('');
  if(top.innerHTML!==primaryHtml)top.innerHTML=primaryHtml;
- if(sub){sub.hidden=!active;if(sub.innerHTML!==subHtml)sub.innerHTML=subHtml}
+ for(const g of NAV_GROUPS){
+  const sub=$(g.nav);if(!sub)continue;
+  sub.hidden=active!==g;
+  const subHtml=g.sections.filter(([id])=>TABS.some(t=>t[0]===id)).map(t=>button(t,st.sec===t[0])).join('');
+  if(sub.innerHTML!==subHtml)sub.innerHTML=subHtml;
+ }
 }
 function render(){renderNavigation();
  $("#view").innerHTML=st.sec==="compare"?compare():st.sec==="data"?dataView():section();if(st.sec==="data")fill()}
@@ -218,7 +225,7 @@ document.addEventListener('change',e=>{if(e.target.id==='infra-company'){infraFi
 
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-ch],[data-sort],[data-co],#copy");if(!t||e.target.closest("a"))return;const d=t.dataset;
- if(d.tab){st.sec=d.tab==='ai'?lastAISection:d.tab;st.ch="";history.replaceState(null,"","#"+st.sec);render()}
+ if(d.tab){st.sec=resolveNavTab(d.tab);st.ch="";history.replaceState(null,"","#"+st.sec);render()}
  else if(d.ch){st.ch=d.ch;render()}
  else if(d.sort){st.sort={k:d.sort,d:st.sort.k===d.sort?-st.sort.d:d.sort==="name"?1:-1};render()}
  else if(d.co)open_(d.co);
@@ -340,4 +347,4 @@ let desktopFlow=innerWidth>=1080;
 window.addEventListener('resize',()=>{const next=innerWidth>=1080;if(next!==desktopFlow){desktopFlow=next;if(['lab','cloud','memory'].includes(st.sec))render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-research-period]');if(!b)return;const mode=b.dataset.researchPeriod;if(!['overview','annual','quarterly'].includes(mode)||!Object.hasOwn(st.periods,st.sec))return;st.periods[st.sec]=mode;st.ch="";render()});
 document.addEventListener('change',e=>{if(e.target.id==='memory-product'){st.product=e.target.value;const selected=CO.find(c=>c[2]==='Memory'&&(!st.product||COVERAGE_PRODUCTS[c[0]]?.includes(st.product)));if(selected&&st.product&&!COVERAGE_PRODUCTS[st.sel.memory]?.includes(st.product))st.sel.memory=selected[0];render()}});
-const route=()=>{const h=location.hash.slice(1);if(h==='fundamentals'){st.sec='lab';history.replaceState(null,'','#lab')}else if(h==='ai')st.sec=lastAISection;else if(TABS.some(t=>t[0]===h))st.sec=h;render()};addEventListener("hashchange",route);route();
+const route=()=>{const h=location.hash.slice(1);if(h==='fundamentals'){st.sec='lab';history.replaceState(null,'','#lab')}else {const section=resolveNavTab(h);if(TABS.some(t=>t[0]===section))st.sec=section}render()};addEventListener("hashchange",route);route();
