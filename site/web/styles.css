@@ -268,3 +268,23 @@ th button,.tk{border:0}
 .section-tabs button[aria-pressed=true],.section-tabs button[aria-pressed=true]:hover{color:var(--amber);background:var(--accent-soft);border-color:var(--amber)}
 .section-tabs button:focus-visible,#tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:640px){.section-tabs{padding:4px;gap:2px}.section-tabs button{padding:8px 10px;font-size:13px}}
+
+/* Full-width stock chart gallery, with independent source-dated records per listing. */
+.chart-gallery{display:grid;gap:16px;margin-top:12px;min-width:0}
+.chart-card{scroll-margin-top:12px;min-width:0}
+.chart-card-head{gap:10px;flex-wrap:wrap}
+.chart-card-head h2{font-size:18px!important;text-transform:none!important}
+.chart-exchange{display:block;margin-top:3px;font-family:"IBM Plex Mono",monospace}
+.chart-card-head .market-actions{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.chart-card-head .market-actions a{font-size:14px;white-space:nowrap}
+.chart-card .stock-chart-frame{height:clamp(340px,47vw,500px);min-width:0}
+.chart-gallery-controls{align-items:center;justify-content:space-between}
+.chart-gallery-controls label{min-width:min(100%,270px)}
+.chart-recorded{border:1px solid var(--line);background:var(--panel)}
+.chart-recorded summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:14px;color:var(--amber)}
+.chart-recorded-body{border-top:1px solid var(--line);padding:12px;display:grid;gap:12px;min-width:0}
+@media(max-width:640px){.chart-card .stock-chart-frame{height:340px}.chart-gallery-controls label{width:100%}.chart-card-head .market-actions{width:100%}}
+
+.chart-provider-fallback{min-height:104px;padding:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:1px solid var(--line);background:var(--panel2);text-align:center}
+.chart-external{display:inline-flex;align-items:center;padding:8px 14px;background:var(--accent-soft);border:1px solid var(--amber);border-radius:2px;color:var(--amber);font-size:14px;text-decoration:none}
+.chart-external:hover{background:var(--amber);color:var(--selected-ink)}

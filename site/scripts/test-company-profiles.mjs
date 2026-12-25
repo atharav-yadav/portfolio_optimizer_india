@@ -116,8 +116,30 @@ clickTab('charts');
 assert.equal(get('#ai-tabs').hidden,true);
 assert.equal(get('#stock-tabs').hidden,true);
 assert.match(mainNav(),buttonPattern('charts',true));
+const charts=get('#view').innerHTML,links=evaluate('Object.entries(MARKET_LINKS)');
+const frames=[...charts.matchAll(/<iframe class="stock-chart-frame"[^>]+>/g)];
+const embedded=evaluate('MARKET_DEFS.map(d=>d[0])');
+assert.equal(links.length,17);
+assert.equal(frames.length,embedded.length);
+assert.equal((charts.match(/class="chart-provider-fallback"/g)||[]).length,links.length-embedded.length);
+let frameIndex=0;
+for(const [id,slug] of links){
+ assert.ok(charts.includes('id="chart-'+id+'"'),id);
+ assert.ok(charts.includes('https://www.tradingview.com/symbols/'+slug+'/'),id);
+ if(!embedded.includes(id))continue;
+ const frame=frames[frameIndex][0];
+ assert.ok(frame.includes('loading="'+(frameIndex===0?'eager':'lazy')+'"'),id);
+ const config=JSON.parse(decodeURIComponent(frame.match(/src="[^"#]+#([^"]+)"/)[1]));
+ assert.equal(config.symbols[0][1],slug.replace('-',':')+'|1D',id);
+ frameIndex++;
+}
+assert.equal((charts.match(/<details class="chart-recorded">/g)||[]).length,evaluate('MARKET_DEFS.length'));
+let jumped=false;get('#chart-micron').scrollIntoView=()=>{jumped=true};
+for(const listener of listeners.get('change')||[])listener({target:{id:'chart-id',value:'micron',dataset:{}}});
+assert.equal(jumped,true);
+assert.equal(get('#view').innerHTML,charts,'Jump must not replace or filter the chart gallery');
 evaluate("location.hash='#portfolio';route()");
 assert.match(mainNav(),buttonPattern('my-stock',true));
 assert.match(stockNav(),buttonPattern('portfolio',true));
 
-console.log('Company profile tests passed: all companies, AI and My Stock navigation, tab removal, dated records, annual/quarterly SEC data, company isolation and issuer reports.');
+console.log('Company profile tests passed: all companies, full listed-company chart gallery, AI and My Stock navigation, tab removal, dated records, annual/quarterly SEC data, company isolation and issuer reports.');

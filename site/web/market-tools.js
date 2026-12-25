@@ -2,6 +2,18 @@
 (()=>{
  const defs=MARKET_DEFS;
  const ids=defs.map(x=>x[0]),validId=id=>ids.includes(id),sym=id=>defs.find(d=>d[0]===id)?.[1]||id;
+ // Chart coverage follows all existing provider links, including non-US listings.
+ // Manual price entry and portfolio calculations still use the existing US universe.
+ // The six international widgets were checked in-browser: TradingView
+ // publishes their charts on its own site but does not allow these embeds.
+ const externalOnlyCharts=new Set(['zhipu','minimax','elice','skhynix','samsung','kioxia']);
+ const chartDefs=Object.entries(MARKET_LINKS).map(([id,slug])=>{
+  const [exchange,...parts]=slug.split('-'),ticker=parts.join('-'),us=defs.find(d=>d[0]===id);
+  return {id,slug,exchange,ticker,name:us?.[2]||byId[id]?.[1]||ticker,symbol:exchange+':'+ticker,embedded:!externalOnlyCharts.has(id)};
+ });
+ const chartRanges=Object.create(null);
+ const validChart=id=>chartDefs.some(d=>d.id===id);
+
  const math=NeoMath, finite=math.finite, positive=math.positive;
  const fmt=(v,n=2)=>finite(v)?v.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n}):'—';
  const usd=v=>finite(v)?(v<0?'−':'')+'$'+fmt(Math.abs(v)):'—';
@@ -15,8 +27,8 @@
  const arr=(key)=>{const x=saved(key,[]);return Array.isArray(x)?x:[]};
  const obj=(key)=>{const x=saved(key,{});return x&&typeof x==='object'&&!Array.isArray(x)?x:{}};
  let manual=obj('manual-fundamentals'),historyData=obj('price-history'),positions=arr('portfolio-positions').filter(x=>x&&validId(x.id)&&positive(x.qty)&&positive(x.cost)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key)),portfolioHistory=arr('portfolio-history'),alerts=arr('price-alerts').filter(x=>x&&validId(x.id)&&positive(x.target)&&typeof x.key==='string'&&/^[a-f0-9-]+$/.test(x.key)),alertLog=arr('price-alert-log');
- let storageWarning='',chartId='coreweave',chartRange='all',editId='coreweave',compareIds=[...ids],compMetric='marketCap',screenSort='marketCap',sortDir=-1,screenQuery='',screenChange='',screenMinCap='',screenMaxPE='',screenMaxPS='',screenHideMissing=false;
- const pages={live:['Market inputs','Recorded price × reported shares, trailing valuation multiples and peer comparisons.'],charts:['Stock Charts','TradingView charts and locally recorded price observations.'],portfolio:['Portfolio','Track your own long holdings and mark-to-market performance.'],screener:['Stock Screener','Filter the eleven tracked US equities using recorded prices and calculated metrics.'],alerts:['Price Alerts','Set target prices; check thresholds when you record a price.']};
+ let storageWarning='',chartId='',editId='coreweave',compareIds=[...ids],compMetric='marketCap',screenSort='marketCap',sortDir=-1,screenQuery='',screenChange='',screenMinCap='',screenMaxPE='',screenMaxPS='',screenHideMissing=false;
+ const pages={live:['Market inputs','Recorded price × reported shares, trailing valuation multiples and peer comparisons.'],charts:['Stock Charts','Scroll through every covered listed company, one chart at a time.'],portfolio:['Portfolio','Track your own long holdings and mark-to-market performance.'],screener:['Stock Screener','Filter the eleven tracked US equities using recorded prices and calculated metrics.'],alerts:['Price Alerts','Set target prices; check thresholds when you record a price.']};
  const isMarket=()=>Object.hasOwn(pages,st.sec);
  Object.entries(pages).forEach(([k,v])=>{TABS.push([k,({live:'Market inputs',charts:'Charts',portfolio:'Portfolio',screener:'Screener',alerts:'Alerts'})[k]]);titles[k]=v});
  const save=(k,v)=>{if(!persist(k,v)){storageWarning='Browser storage unavailable. Changes are in memory only.';return false}return true};
@@ -72,20 +84,38 @@
   const dots=data.length<=100?data.map(p=>'<circle cx="'+xx(p.t)+'" cy="'+yy(p.v)+'" r="3" fill="var(--amber)"><title>'+esc(datetime(p.t)+' : '+fmtY(p.v))+'</title></circle>').join(''):'';
   return '<svg class="neo-series" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recorded series from '+esc(datetime(data[0].t))+' to '+esc(datetime(data.at(-1).t))+'">'+grid+'<polyline points="'+path+'" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linejoin="round"/>'+dots+labels.map((t,i)=>'<text x="'+xx(t)+'" y="'+(H-8)+'" text-anchor="'+(i===0?'start':i===labels.length-1?'end':'middle')+'">'+esc(new Date(t).toLocaleDateString()+' '+new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</text>').join('')+'</svg>';
  }
- function chartObserved(){
-  let points=Array.isArray(historyData[chartId])?historyData[chartId]:[];
-  const until=points.at(-1)?.t||Date.now();
-  if(chartRange!=='all')points=points.filter(p=>p.t>=until-Number(chartRange)*86400000);
+ function chartObserved(id){
+  let points=Array.isArray(historyData[id])?historyData[id]:[];
+  const range=chartRanges[id]||'all',until=points.at(-1)?.t||Date.now();
+  if(range!=='all')points=points.filter(p=>p.t>=until-Number(range)*86400000);
   return seriesChart(points,usd)+'<div class="m">'+points.length+' unique recorded price dates · locally recorded, not full historical candles</div>'+(points.length?rowtable(['Quote time','Price'],points.slice(-5).reverse().map(p=>'<tr><td>'+esc(datetime(p.t))+'</td>'+mkCell(usd(p.v))+'</tr>')):'');
  }
- function chartWidget(){
-  const ticker=sym(chartId),config={symbols:[[ticker,(defs.find(d=>d[0]===chartId)?.[3]||'NASDAQ')+':'+ticker+'|1D']],dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],colorTheme:'dark',locale:'en',chartType:'area',autosize:true,width:'100%',height:'100%',showVolume:true,hideMarketStatus:false,isTransparent:false};
+ function chartWidget(d,index){
+  if(!d.embedded)return '<div class="chart-provider-fallback"><span class="m">TradingView does not permit this exchange’s chart in embedded widgets.</span><a class="chart-external" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/'+esc(d.slug)+'/">View '+esc(d.name)+' chart on TradingView</a></div>';
+  const config={symbols:[[d.ticker,d.symbol+'|1D']],dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],colorTheme:'dark',locale:'en',chartType:'area',autosize:true,width:'100%',height:'100%',showVolume:true,hideMarketStatus:false,isTransparent:false};
   const url='https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=en#'+encodeURIComponent(JSON.stringify(config));
-  return '<iframe class="stock-chart-frame" title="'+ticker+' historical stock chart by TradingView" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="'+esc(url)+'"></iframe><div class="market-formhead"><span class="m">TradingView chart · exchange-delayed or last close; displayed separately from recorded inputs.</span><a target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/NASDAQ-'+ticker+'/">Open full '+ticker+' chart</a></div>';
+  return '<iframe class="stock-chart-frame" title="'+esc(d.name+' ('+d.symbol+') historical stock chart by TradingView')+'" loading="'+(index===0?'eager':'lazy')+'" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="'+esc(url)+'"></iframe>';
  }
- function chartSummary(){const q=recordedQuote(chartId);return '<div class="result-grid">'+stat('Recorded closing price',usd(q?.price),q?quoteTime(q.time):'Enter a price')+stat('Day change',signed(q?.changePercent),'vs. entered previous close',color(q?.changePercent))+stat('Previous close',usd(q?.previousClose),'Manual input')+'</div>'}
-
- function chartsPage(){return panel('Stock price charts','<div id="neo-market-status">'+status()+'</div><div class="market-formhead"><label>Stock<select id="chart-id">'+sel(chartId)+'</select></label></div><div id="neo-chart-summary">'+chartSummary()+'</div><div id="neo-chart-widget">'+chartWidget()+'</div>')+panel('Recorded price history','<div class="market-formhead"><label>Range<select id="chart-range">'+[['all','All recorded'],['1','Latest day'],['7','Latest 7 days'],['30','Latest 30 days']].map(([k,l])=>'<option value="'+k+'" '+(chartRange===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div><div id="neo-chart-observed">'+chartObserved()+'</div>')}
+ function chartSummary(id){const q=recordedQuote(id);return '<div class="result-grid">'+stat('Recorded closing price',usd(q?.price),q?quoteTime(q.time):'Enter a price')+stat('Day change',signed(q?.changePercent),'vs. entered previous close',color(q?.changePercent))+stat('Previous close',usd(q?.previousClose),'Manual input')+'</div>'}
+ const rangeOptions=[['all','All recorded'],['1','Latest day'],['7','Latest 7 days'],['30','Latest 30 days']];
+ function recordedChart(d){
+  if(!validId(d.id))return '';
+  const range=chartRanges[d.id]||'all';
+  return '<details class="chart-recorded"><summary>Recorded price history</summary><div class="chart-recorded-body"><div id="neo-chart-summary-'+d.id+'">'+chartSummary(d.id)+'</div><div class="market-formhead"><label>Range<select data-chart-range="'+d.id+'" aria-label="'+esc(d.name)+' recorded price range">'+rangeOptions.map(([k,l])=>'<option value="'+k+'" '+(range===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label><button type="button" data-open-inputs="'+d.id+'">Record prices / inputs</button></div><div id="neo-chart-observed-'+d.id+'">'+chartObserved(d.id)+'</div></div></details>';
+ }
+ function chartCard(d,index){
+  return '<section class="panel market-panel chart-card" id="chart-'+d.id+'" aria-label="'+esc(d.name)+' stock chart"><div class="ph chart-card-head"><div><h2>'+esc(d.name)+'</h2><span class="m chart-exchange">'+esc(d.symbol)+'</span></div><div class="market-actions"><button type="button" data-co="'+d.id+'">Company profile</button><a target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/'+esc(d.slug)+'/">Open full chart</a></div></div><div class="pb">'+chartWidget(d,index)+recordedChart(d)+'</div></section>';
+ }
+ function chartsPage(){
+  const options='<option value="">Choose company…</option>'+chartDefs.map(d=>'<option value="'+d.id+'" '+(d.id===chartId?'selected':'')+'>'+esc(d.ticker+' · '+d.name)+'</option>').join('');
+  return panel('All company charts','<div class="market-formhead chart-gallery-controls"><div><strong>'+chartDefs.length+' listed companies</strong><div class="m">TradingView · exchange-delayed or last close. Some international charts must be opened on TradingView. Private companies have no public stock chart.</div></div><label>Jump to company<select id="chart-id">'+options+'</select></label></div>')+'<div id="chart-gallery" class="chart-gallery">'+chartDefs.map(chartCard).join('')+'</div>';
+ }
+ function jumpToChart(id){
+  if(!validChart(id))return;
+  chartId=id;
+  const chooser=$('#chart-id');if(chooser)chooser.value=id;
+  document.getElementById('chart-'+id)?.scrollIntoView({behavior:'instant',block:'start'});
+ }
  function portfolioOutput(){
   const p=math.portfolio(positions,recordedQuotes);
   const summary='<div class="market-kpis">'+stat('Total cost basis',usd(p.cost),'USD · entered purchases')+stat('Market value',usd(p.value),p.complete?'All positions priced':p.priced+' / '+positions.length+' priced')+stat('Unrealized P/L',usd(p.pl),signed(p.returnPct),color(p.pl))+stat('Day P/L',usd(p.day),'vs. previous close',color(p.day))+'</div>';
@@ -127,13 +157,13 @@
   $('#headline').innerHTML='<h2>'+pages[st.sec][0]+'</h2><p>'+pages[st.sec][1]+'</p>';$('#view').innerHTML=views[st.sec]();
   syncBadge();
  };
- function syncBadge(){const e=$('.snapshot-label');if(e)e.innerHTML=isMarket()?'<span>MARKET TOOLS</span><small>Dated manual prices · USD</small>':'<span>HISTORICAL DATA</span><small>Research figures below are historical</small>'}
+ function syncBadge(){const e=$('.snapshot-label');if(e)e.innerHTML=st.sec==='charts'?'<span>TRADINGVIEW CHARTS</span><small>Provider data · exchange-delayed</small>':isMarket()?'<span>MARKET TOOLS</span><small>Dated manual prices · USD</small>':'<span>HISTORICAL DATA</span><small>Research figures below are historical</small>'}
  const oldRender=render;render=function(){oldRender();syncBadge()};
  const update=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
  function refreshOutputs(){
   profileValuation();
   if(st.sec==='live'){update('neo-val-table',valuationTable());update('neo-live-compare',comparison());update('fund-detail',fundDetail())}
-  if(st.sec==='charts'){update('neo-chart-summary',chartSummary());update('neo-chart-observed',chartObserved())}
+  if(st.sec==='charts')for(const id of ids){update('neo-chart-summary-'+id,chartSummary(id));update('neo-chart-observed-'+id,chartObserved(id))}
   if(st.sec==='portfolio'){update('neo-portfolio',portfolioOutput());update('neo-portfolio-chart',portfolioChart())}
   if(st.sec==='screener')update('neo-screen',screenOutput());
   if(st.sec==='alerts')update('neo-alerts',alertsOutput());
@@ -176,7 +206,7 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-open-inputs')){if(validId(b.dataset.openInputs))editId=b.dataset.openInputs;if(st.sec!=='live')activate('live');else{update('fund-editor',fundEditor());update('fund-detail',fundDetail())}$('#fund-editor')?.scrollIntoView({behavior:'smooth'});return}
-  if(b.dataset.chartLink){chartId=b.dataset.chartLink;activate('charts');return}
+  if(b.dataset.chartLink&&validChart(b.dataset.chartLink)){chartId=b.dataset.chartLink;activate('charts');jumpToChart(chartId);return}
   if(b.dataset.editFund){editId=b.dataset.editFund;update('fund-editor',fundEditor());update('fund-detail',fundDetail());$('#fund-editor')?.scrollIntoView({behavior:'smooth'});return}
   if(b.hasAttribute('data-clear-fund')){delete manual[editId];save('manual-fundamentals',manual);reloadPrices();update('fund-editor',fundEditor());refreshOutputs();return}
   if(b.dataset.positionEdit){const p=positions.find(x=>x.key===b.dataset.positionEdit),f=$('#position-form');if(p&&f){f.elements.company.value=p.id;for(const k of ['qty','cost','key'])f.elements[k].value=p[k];f.scrollIntoView({behavior:'smooth'})}return}
@@ -194,8 +224,8 @@
   if(x.id==='fund-id'){editId=x.value;update('fund-editor',fundEditor());update('fund-detail',fundDetail())}
   if(x.id==='compare-metric'){compMetric=x.value;update('neo-live-compare',comparison())}
   if(x.dataset.compareId){compareIds=x.checked?[...new Set([...compareIds,x.dataset.compareId])]:compareIds.filter(id=>id!==x.dataset.compareId);update('neo-live-compare',comparison())}
-  if(x.id==='chart-id'){chartId=x.value;update('neo-chart-summary',chartSummary());update('neo-chart-widget',chartWidget());update('neo-chart-observed',chartObserved())}
-  if(x.id==='chart-range'){chartRange=x.value;update('neo-chart-observed',chartObserved())}
+  if(x.id==='chart-id'){if(validChart(x.value))jumpToChart(x.value);else chartId=''}
+  if(validId(x.dataset.chartRange)&&rangeOptions.some(([k])=>k===x.value)){const id=x.dataset.chartRange;chartRanges[id]=x.value;update('neo-chart-observed-'+id,chartObserved(id))}
  });
  document.addEventListener('input',e=>{const x=e.target;switch(x.id){case 'screen-query':screenQuery=x.value;break;case 'screen-change':screenChange=x.value;break;case 'screen-cap':screenMinCap=x.value;break;case 'screen-pe':screenMaxPE=x.value;break;case 'screen-ps':screenMaxPS=x.value;break;case 'screen-quoted':screenHideMissing=x.checked;break;default:return}update('neo-screen',screenOutput())});
  document.addEventListener('reset',e=>{if(e.target.id==='position-form')e.target.elements.key.value=''});
