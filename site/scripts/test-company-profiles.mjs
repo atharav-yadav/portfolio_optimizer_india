@@ -54,7 +54,7 @@ const clickTab=id=>{
  for(const listener of listeners.get('click')||[])listener({target,stopImmediatePropagation(){}});
 };
 assert.match(mainNav(),buttonPattern('ai',true));
-for(const id of ['lab','cloud','memory','infrastructure']){
+for(const id of ['lab','cloud','memory','infrastructure','industry']){
  assert.doesNotMatch(mainNav(),new RegExp('data-tab="'+id+'"'));
  assert.match(aiNav(),new RegExp('data-tab="'+id+'"'));
 }
@@ -68,11 +68,16 @@ assert.match(aiNav(),buttonPattern('memory',true));
 clickTab('infrastructure');
 assert.match(get('#view').innerHTML,/Data-centre directory/);
 assert.match(aiNav(),buttonPattern('infrastructure',true));
+clickTab('industry');
+assert.match(get('#view').innerHTML,/Industry intelligence tracker/);
+assert.match(get('#view').innerHTML,/AI model pricing benchmark/);
+assert.match(aiNav(),buttonPattern('industry',true));
+assert.match(mainNav(),buttonPattern('ai',true));
 clickTab('workspace');
 assert.equal(get('#ai-tabs').hidden,true);
 assert.match(mainNav(),buttonPattern('ai',false));
 clickTab('ai');
-assert.equal(evaluate('st.sec'),'infrastructure');
+assert.equal(evaluate('st.sec'),'industry');
 assert.equal(get('#ai-tabs').hidden,false);
 evaluate("location.hash='#lab';route()");
 await settle();

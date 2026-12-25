@@ -119,7 +119,7 @@ function dataView(){const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""
  <section class="panel"><div class="ph"><h2>Known gaps</h2></div><div class="pb"><ul><li>Original research share prices are snapshots; Manual dated prices are separate. TradingView charts and external quote links are available; no automated raw-price feed.</li><li>Anthropic filing figures come from third-party summaries. Check them on SEC EDGAR.</li><li>Older history carried from two earlier trackers was not re-checked.</li><li>Not covered: more labs and clouds, GPU hourly prices, headcount and most chip counts.</li></ul></div></section>`}
 const TABS=[["lab","Neo Lab"],["cloud","Neo Cloud"],["memory","Memory"],["compare","Compare"],["data","All data"]];
 // Keep internal research routes intact while presenting a two-level navigation.
-const AI_SECTIONS=[['lab','AI Labs'],['cloud','Compute & Cloud'],['memory','Memory'],['infrastructure','Infrastructure']];
+const AI_SECTIONS=[['lab','AI Labs'],['cloud','Compute & Cloud'],['memory','Memory'],['infrastructure','Infrastructure'],['industry','AI Intel']];
 const isAISection=key=>AI_SECTIONS.some(([id])=>key===id);
 let lastAISection='lab';
 function renderNavigation(){
