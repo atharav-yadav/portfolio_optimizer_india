@@ -45,4 +45,37 @@ for(const id of evaluate('CO.map(c=>c[0])')){
  assert.doesNotMatch(html,/data-open-financials/,id);
 }
 await settle();
-console.log('Company profile tests passed: all companies, tab removal, dated records, annual/quarterly SEC data, company isolation and issuer reports.');
+evaluate("st.sec='lab';render()");
+const mainNav=()=>get('#tabs').innerHTML;
+const aiNav=()=>get('#ai-tabs').innerHTML;
+const buttonPattern=(id,pressed)=>new RegExp('data-tab="'+id+'" aria-pressed="'+pressed+'"');
+const clickTab=id=>{
+ const target={dataset:{tab:id},id:'',closest:selector=>selector.includes('[data-tab]')?target:null};
+ for(const listener of listeners.get('click')||[])listener({target,stopImmediatePropagation(){}});
+};
+assert.match(mainNav(),buttonPattern('ai',true));
+for(const id of ['lab','cloud','memory','infrastructure']){
+ assert.doesNotMatch(mainNav(),new RegExp('data-tab="'+id+'"'));
+ assert.match(aiNav(),new RegExp('data-tab="'+id+'"'));
+}
+assert.equal(get('#ai-tabs').hidden,false);
+assert.match(aiNav(),buttonPattern('lab',true));
+clickTab('cloud');
+assert.equal(evaluate('st.sec'),'cloud');
+assert.match(aiNav(),buttonPattern('cloud',true));
+clickTab('memory');
+assert.match(aiNav(),buttonPattern('memory',true));
+clickTab('infrastructure');
+assert.match(get('#view').innerHTML,/Data-centre directory/);
+assert.match(aiNav(),buttonPattern('infrastructure',true));
+clickTab('workspace');
+assert.equal(get('#ai-tabs').hidden,true);
+assert.match(mainNav(),buttonPattern('ai',false));
+clickTab('ai');
+assert.equal(evaluate('st.sec'),'infrastructure');
+assert.equal(get('#ai-tabs').hidden,false);
+evaluate("location.hash='#lab';route()");
+await settle();
+assert.match(aiNav(),buttonPattern('lab',true));
+
+console.log('Company profile tests passed: all companies, AI section navigation, tab removal, dated records, annual/quarterly SEC data, company isolation and issuer reports.');

@@ -201,8 +201,7 @@
  }
  render=function(){
   if(!sourcePages.has(st.sec)){originalRender();const id=selectedProfile();if(id&&ids.includes(id)&&!secData[id]&&!secBusy[id]&&!secErrors[id])fetchSec(id);return}
-  const names={lab:'AI Labs',cloud:'Cloud & Compute',memory:'Memory',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};
-  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-pressed="'+(st.sec===t[0])+'">'+esc(names[t[0]]||t[1])+'</button>').join('');
+  renderNavigation();
   const t=pageDefs[st.sec];$('#headline').innerHTML='<h2>'+t[0]+'</h2><p>'+t[1]+'</p>';$('#view').innerHTML=views[st.sec]();
   $('.snapshot-label').innerHTML='<span>RESEARCH TOOLS</span><small>Source-aware · free data</small>';
   if(st.sec==='hub'&&!cloud&&!syncBusy&&cloudStatus==='Cloud not checked'){checkCloud();loadBackground()}

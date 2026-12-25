@@ -11,8 +11,7 @@
  render=function(){
   if(hidden.has(st.sec)){st.sec='lab';history.replaceState(null,'','#lab')}
   const p=pages[st.sec];if(!p){lastDesk=st.sec;previous();return}
-  const names={lab:'AI Labs',cloud:'Cloud & Compute',memory:'Memory',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'};
-  $('#tabs').innerHTML=TABS.map(([key,label])=>`<button data-tab="${key}" aria-pressed="${key===st.sec}">${names[key]||label}</button>`).join('');
+  renderNavigation();
   $('#headline').innerHTML=`<h2>${p.title}</h2><p>${p.desc}</p>`;
   $('.snapshot-label').innerHTML=`<span>RESEARCH SNAPSHOT</span><small>Dataset · ${p.date}</small>`;
   if($('#neo-tool-frame')?.getAttribute('src')!==p.url)$('#view').innerHTML=`<section class="panel shock-panel"><div class="ph shock-toolbar"><button class="tool-back" type="button" data-return-from-tool>Back to Research Desk</button><span class="m">Source-dated data · Not live market forecasts</span><a class="shock-open" href="${p.url}">Open full screen</a></div><iframe id="neo-tool-frame" title="${p.title}" src="${p.url}" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" allow="fullscreen"></iframe></section>`;

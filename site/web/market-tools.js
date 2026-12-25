@@ -123,7 +123,7 @@
  }
  render=function(){
   if(!isMarket()){origRender();profileValuation();return}
-  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-pressed="'+(st.sec===t[0])+'">'+esc(({lab:'AI Labs',cloud:'Cloud & Compute',compare:'Compare',data:'Data Explorer',valuation:'Valuation',infrastructure:'Infrastructure',workspace:'Workspace'})[t[0]]||t[1])+'</button>').join('');
+  renderNavigation();
   $('#headline').innerHTML='<h2>'+pages[st.sec][0]+'</h2><p>'+pages[st.sec][1]+'</p>';$('#view').innerHTML=views[st.sec]();
   syncBadge();
  };
